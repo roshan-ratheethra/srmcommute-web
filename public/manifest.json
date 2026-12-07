@@ -1,0 +1,11 @@
+{
+  "name": "SRMCommute",
+  "short_name": "SRMCommute",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#120a05",
+  "theme_color": "#120a05",
+  "icons": [
+    { "src": "/logo.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
