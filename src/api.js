@@ -17,7 +17,7 @@ async function req(path, options = {}) {
   const text = await res.text();
   let data;
   try { data = JSON.parse(text); } catch { data = { raw: text }; }
-  if (!res.ok) throw new Error(data.error || data.message || `HTTP ${res.status}`);
+  if (!res.ok) { const e = new Error(data.error || data.message || `HTTP ${res.status}`); e.status = res.status; throw e; }
   return data;
 }
 

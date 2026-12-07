@@ -33,6 +33,12 @@ function toIsoDate(y, mZero, d) {
   return `${y}-${String(mZero + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 }
 
+function formatReadableDate(iso) {
+  const dt = new Date(`${iso}T12:00:00`);
+  if (isNaN(dt.getTime())) return iso;
+  return dt.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+}
+
 function parseDayOrderNum(val) {
   if (val == null) return null;
   const s = String(val).trim();
@@ -62,16 +68,12 @@ function buildCalendarMap(raw) {
     let dayOrder = parseDayOrderNum(rawStr);
     let isHoliday = Boolean(isHolidayFlag);
 
-    if (
-      /holiday|no\s*day\s*order/i.test(rawStr) ||
-      rawStr === "-" ||
-      /holiday/i.test(event)
-    ) {
+    if (/holiday|no\s*day\s*order/i.test(rawStr) || rawStr === "-" || /holiday/i.test(event)) {
       isHoliday = true;
       dayOrder = 0;
     }
 
-    const dt = new Date(iso + "T12:00:00");
+    const dt = new Date(`${iso}T12:00:00`);
     if (!isNaN(dt.getTime()) && (dt.getDay() === 0 || dt.getDay() === 6) && (!dayOrder || dayOrder < 1)) {
       isHoliday = true;
       dayOrder = 0;
@@ -93,7 +95,7 @@ function buildCalendarMap(raw) {
         registerDay(
           iso,
           obj.dayOrder ?? obj.day_order ?? obj.order ?? obj.day,
-          obj.event ?? obj.eventName ?? obj.description ?? obj.details ?? obj.title,
+          obj.event ?? obj.eventName ?? obj.eventTitle ?? obj.holidayReason ?? obj.holidayName ?? obj.occasion ?? obj.description ?? obj.details ?? obj.title ?? obj.remarks,
           obj.isHoliday ?? obj.holiday
         );
       }
@@ -111,7 +113,7 @@ function buildCalendarMap(raw) {
     registerDay(
       toIsoDate(dt.getFullYear(), dt.getMonth(), dt.getDate()),
       obj.dayOrder ?? obj.day_order ?? obj.order ?? obj.day,
-      obj.event ?? obj.eventName ?? obj.description ?? obj.details ?? obj.title,
+      obj.event ?? obj.eventName ?? obj.eventTitle ?? obj.holidayReason ?? obj.holidayName ?? obj.occasion ?? obj.description ?? obj.details ?? obj.title ?? obj.remarks,
       obj.isHoliday ?? obj.holiday
     );
   }
@@ -216,11 +218,12 @@ export default function App() {
   const [selectedDay, setSelectedDay] = useState(1);
   const [firstClassMin, setFirstClassMin] = useState(480);
   const [anchor, setAnchor] = useState(null);
-  const [timetable, setTimetable] = useState([]);
-  const [calendarMap, setCalendarMap] = useState({});
+  const [timetable, setTimetable] = useState(() => { try { return JSON.parse(localStorage.getItem("srm_timetable")) || []; } catch { return []; } });
+  const [calendarMap, setCalendarMap] = useState(() => { try { return JSON.parse(localStorage.getItem("srm_calendar")) || {}; } catch { return {}; } });
 
   const [calMonth, setCalMonth] = useState({ year: today.getFullYear(), month: today.getMonth() });
   const [selectedIso, setSelectedIso] = useState(todayIso);
+  const [showCalAddForm, setShowCalAddForm] = useState(false);
 
   const [schedFilter, setSchedFilter] = useState("ALL");
   const [showAddForm, setShowAddForm] = useState(false);
@@ -252,14 +255,25 @@ export default function App() {
     }).catch(() => {});
 
     if (!userToken) return;
-    api.getTimetable(userToken).then(d => setTimetable(extractList(d))).catch(() => {});
+    const onAuthErr = (err) => {
+      if (err?.status === 401 || err?.status === 403) {
+        localStorage.removeItem("srm_token");
+        setToken("");
+        setError("SRM Academia session expired. Please sign in again.");
+      }
+    };
+    api.getTimetable(userToken).then(d => {
+      const list = extractList(d);
+      if (list.length) { setTimetable(list); localStorage.setItem("srm_timetable", JSON.stringify(list)); }
+    }).catch(onAuthErr);
     api.getCalendar(userToken).then(d => {
       const map = buildCalendarMap(d);
-      setCalendarMap(map);
-      if (map[todayIso]?.dayOrder >= 1 && map[todayIso]?.dayOrder <= 5) {
-        setSelectedDay(map[todayIso].dayOrder);
+      if (Object.keys(map).length) {
+        setCalendarMap(map);
+        localStorage.setItem("srm_calendar", JSON.stringify(map));
+        if (map[todayIso]?.dayOrder >= 1 && map[todayIso]?.dayOrder <= 5) setSelectedDay(map[todayIso].dayOrder);
       }
-    }).catch(() => {});
+    }).catch(onAuthErr);
   }
 
   useEffect(() => {
@@ -273,6 +287,35 @@ export default function App() {
       professorRules,
       scheduledItems: nextItems
     }).catch(() => {});
+  }
+
+  function getDayInfo(iso) {
+    const dt = new Date(`${iso}T12:00:00`);
+    const dow = dt.getDay();
+    const weekendName = dow === 0 ? "Sunday" : dow === 6 ? "Saturday" : "";
+    const entry = calendarMap[iso];
+    if (entry) {
+      const reason = entry.event || (entry.dayOrder === 0 ? (weekendName || "Holiday") : "");
+      return { ...entry, event: reason };
+    }
+    const est = estimateDayOrderFromAnchor(iso, anchor);
+    return { dayOrder: est, event: est === 0 ? (weekendName || "Holiday") : "", isHoliday: est === 0 };
+  }
+
+  function resolveExamSlot(subjectCode, dateIso) {
+    if (!subjectCode || !dateIso) return null;
+    const info = getDayInfo(dateIso);
+    if (!info?.dayOrder || info.dayOrder < 1 || info.dayOrder > 5) return null;
+    const normCode = String(subjectCode).replace(/\s+/g, "").toUpperCase();
+    const matches = timetable
+      .filter(s =>
+        String(s.dayOrder || "").toLowerCase() === `day ${info.dayOrder}` &&
+        String(s.course?.courseCode || "").replace(/\s+/g, "").toUpperCase() === normCode
+      )
+      .sort((a, b) => (parseStartMin(a.time) ?? 9999) - (parseStartMin(b.time) ?? 9999));
+    if (!matches.length) return null;
+    const first = matches[0];
+    return { time: first.time, startMin: parseStartMin(first.time), roomNo: first.course?.roomNo || "" };
   }
 
   const uniqueCourses = useMemo(() => {
@@ -326,25 +369,46 @@ export default function App() {
     syncUserData(next, scheduledItems);
   }
 
-  function handleAddSchedule(e) {
-    e.preventDefault();
-    if (!newItem.title.trim()) return;
+  function createScheduledItem(formValues) {
+    const dueDate = formValues.dueDate || selectedIso || todayIso;
+    const subjectCode = formValues.subjectCode || (uniqueCourses[0]?.[0] || "GENERAL");
+    let dueTimestampMillis = null;
+
+    if (dueDate) {
+      if (formValues.type === "EXAM") {
+        const slot = resolveExamSlot(subjectCode, dueDate);
+        const startMin = slot?.startMin != null ? slot.startMin : 540; // 09:00 AM fallback
+        const hh = String(Math.floor(startMin / 60)).padStart(2, "0");
+        const mm = String(startMin % 60).padStart(2, "0");
+        dueTimestampMillis = new Date(`${dueDate}T${hh}:${mm}:00`).getTime();
+      } else {
+        dueTimestampMillis = new Date(`${dueDate}T23:59:00`).getTime();
+      }
+    }
+
     const item = {
       externalId: "web-" + Date.now(),
-      title: newItem.title.trim(),
-      subjectCode: newItem.subjectCode || (uniqueCourses[0]?.[0] || "GENERAL"),
-      type: newItem.type,
-      dueTimestampMillis: newItem.dueDate ? new Date(`${newItem.dueDate}T23:59:00`).getTime() : null,
+      title: formValues.title.trim(),
+      subjectCode,
+      type: formValues.type,
+      dueTimestampMillis,
       source: "MANUAL",
-      notes: newItem.notes.trim() || null,
+      notes: formValues.notes.trim() || null,
       isCompleted: false
     };
     const next = [item, ...scheduledItems];
     setScheduledItems(next);
     localStorage.setItem("srm_schedule", JSON.stringify(next));
     syncUserData(settings, next);
-    setNewItem({ title: "", subjectCode: "", type: "ASSIGNMENT", dueDate: todayIso, notes: "" });
+  }
+
+  function handleAddSchedule(e, forcedDate) {
+    e.preventDefault();
+    if (!newItem.title.trim()) return;
+    createScheduledItem({ ...newItem, dueDate: forcedDate || newItem.dueDate });
+    setNewItem({ title: "", subjectCode: "", type: "ASSIGNMENT", dueDate: forcedDate || selectedIso || todayIso, notes: "" });
     setShowAddForm(false);
+    setShowCalAddForm(false);
   }
 
   function toggleComplete(idx) {
@@ -359,6 +423,16 @@ export default function App() {
     setScheduledItems(next);
     localStorage.setItem("srm_schedule", JSON.stringify(next));
     syncUserData(settings, next);
+  }
+
+  function formatExamTimeLabel(item) {
+    if (item.type !== "EXAM" || !item.dueTimestampMillis) return null;
+    const dt = new Date(Number(item.dueTimestampMillis));
+    if (isNaN(dt.getTime())) return null;
+    const iso = toIsoDate(dt.getFullYear(), dt.getMonth(), dt.getDate());
+    const slot = resolveExamSlot(item.subjectCode, iso);
+    if (slot) return `${slot.time}${slot.roomNo ? ` • ${slot.roomNo}` : ""}`;
+    return dt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
   }
 
   async function fetchStats() {
@@ -381,11 +455,6 @@ export default function App() {
     setToken("");
     setShowSettings(false);
     setTimetable([]);
-  }
-
-  function getDayInfo(iso) {
-    if (calendarMap[iso]) return calendarMap[iso];
-    return { dayOrder: estimateDayOrderFromAnchor(iso, anchor), event: "" };
   }
 
   if (!token) {
@@ -414,12 +483,7 @@ export default function App() {
               <p className="muted" style={{ fontSize: 12, marginBottom: 8 }}>
                 Want automatic wake-up alarms on Android?
               </p>
-              <a
-                className="btn btn-secondary"
-                href={APK_URL}
-                download
-                style={{ display: "block", textDecoration: "none" }}
-              >
+              <a className="btn btn-secondary" href={APK_URL} download style={{ display: "block", textDecoration: "none" }}>
                 Download Android App (APK)
               </a>
             </div>
@@ -437,16 +501,28 @@ export default function App() {
   const calCells = [];
   for (let i = 0; i < firstWeekday; i++) calCells.push(null);
   for (let d = 1; d <= daysInMonth; d++) calCells.push(toIsoDate(calMonth.year, calMonth.month, d));
+
+  const scheduledByDate = {};
+  scheduledItems.forEach((item, idx) => {
+    if (!item.dueTimestampMillis) return;
+    const dt = new Date(Number(item.dueTimestampMillis));
+    if (isNaN(dt.getTime())) return;
+    const iso = toIsoDate(dt.getFullYear(), dt.getMonth(), dt.getDate());
+    if (!scheduledByDate[iso]) scheduledByDate[iso] = [];
+    scheduledByDate[iso].push({ item, idx });
+  });
+
   const selectedCalInfo = getDayInfo(selectedIso);
-  const selectedCalClasses = selectedCalInfo.dayOrder >= 1 && selectedCalInfo.dayOrder <= 5
-    ? timetable
-        .filter(c => String(c.dayOrder || "").toLowerCase() === `day ${selectedCalInfo.dayOrder}`)
-        .sort((a, b) => (parseStartMin(a.time) ?? 9999) - (parseStartMin(b.time) ?? 9999))
-    : [];
+  const selectedCalItems = scheduledByDate[selectedIso] || [];
 
   const filteredSchedule = scheduledItems
     .map((item, idx) => ({ item, idx }))
     .filter(({ item }) => schedFilter === "ALL" || item.type === schedFilter);
+
+  const activeExamDate = showCalAddForm ? selectedIso : newItem.dueDate;
+  const previewExamSlot = newItem.type === "EXAM"
+    ? resolveExamSlot(newItem.subjectCode || uniqueCourses[0]?.[0], activeExamDate)
+    : null;
 
   return (
     <>
@@ -498,12 +574,7 @@ export default function App() {
               <p className="muted" style={{ marginBottom: 12 }}>
                 Install the Android beta for automatic wake-up alarms and offline access. Your timetable and schedule stay synced.
               </p>
-              <a
-                className="btn"
-                href={APK_URL}
-                download
-                style={{ display: "block", textAlign: "center", textDecoration: "none" }}
-              >
+              <a className="btn" href={APK_URL} download style={{ display: "block", textAlign: "center", textDecoration: "none" }}>
                 Download Android App (APK)
               </a>
             </div>
@@ -657,16 +728,28 @@ export default function App() {
                       const info = getDayInfo(iso);
                       const isOff = info.dayOrder === 0;
                       const dayNum = Number(iso.split("-")[2]);
+                      const dayTasks = scheduledByDate[iso] || [];
+                      const hasAssign = dayTasks.some(t => t.item.type === "ASSIGNMENT");
+                      const hasExam = dayTasks.some(t => t.item.type === "EXAM");
+                      const hasGeneral = dayTasks.some(t => t.item.type === "GENERAL");
+                      const hasNamedEvent = Boolean(info.event && info.event !== "Saturday" && info.event !== "Sunday" && info.event !== "Holiday");
                       return (
                         <button
                           key={iso}
                           className={`cal-cell ${iso === todayIso ? "today" : ""} ${iso === selectedIso ? "selected" : ""} ${isOff ? "holiday" : ""}`}
                           onClick={() => {
                             setSelectedIso(iso);
+                            setNewItem(n => ({ ...n, dueDate: iso }));
                             if (info.dayOrder >= 1 && info.dayOrder <= 5) setSelectedDay(info.dayOrder);
                           }}
                         >
                           <span className="cal-num">{dayNum}</span>
+                          <div className="cal-dots">
+                            {hasAssign && <span className="cal-dot dot-assignment" title="Assignment" />}
+                            {hasExam && <span className="cal-dot dot-exam" title="Exam / CT" />}
+                            {hasGeneral && <span className="cal-dot dot-general" title="General" />}
+                            {hasNamedEvent && <span className="cal-dot dot-event" title={info.event} />}
+                          </div>
                           {info.dayOrder >= 1 && info.dayOrder <= 5 ? (
                             <span className="cal-do">D{info.dayOrder}</span>
                           ) : isOff ? (
@@ -681,29 +764,103 @@ export default function App() {
                 </div>
 
                 <div className="card">
-                  <div className="row" style={{ marginBottom: 8 }}>
-                    <h2 style={{ margin: 0 }}>{selectedIso}</h2>
-                    <span className="pill">
-                      {selectedCalInfo.dayOrder >= 1 && selectedCalInfo.dayOrder <= 5
-                        ? `Day Order ${selectedCalInfo.dayOrder}`
-                        : selectedCalInfo.dayOrder === 0 ? "Holiday / Weekend" : "No Day Order"}
-                    </span>
+                  <div className="row" style={{ marginBottom: 10 }}>
+                    <div>
+                      <h2 style={{ margin: 0 }}>{formatReadableDate(selectedIso)}</h2>
+                      <span className="muted" style={{ fontSize: 12 }}>
+                        {selectedCalInfo.dayOrder >= 1 && selectedCalInfo.dayOrder <= 5
+                          ? `Day Order ${selectedCalInfo.dayOrder}`
+                          : selectedCalInfo.dayOrder === 0 ? "Holiday / Off" : "No Day Order"}
+                      </span>
+                    </div>
+                    <button
+                      className="btn btn-sm"
+                      onClick={() => {
+                        setNewItem(n => ({ ...n, dueDate: selectedIso }));
+                        setShowCalAddForm(v => !v);
+                      }}
+                    >
+                      {showCalAddForm ? "Close" : "+ Add"}
+                    </button>
                   </div>
+
                   {selectedCalInfo.event && (
-                    <p style={{ color: "#f7d37e", fontSize: 13, marginBottom: 10 }}>{selectedCalInfo.event}</p>
+                    <div className={`event-banner ${selectedCalInfo.dayOrder === 0 ? "holiday" : ""}`}>
+                      {selectedCalInfo.event}
+                    </div>
                   )}
-                  {selectedCalClasses.length === 0 ? (
-                    <p className="muted">No classes scheduled on this date.</p>
-                  ) : (
-                    selectedCalClasses.map((item, idx) => (
-                      <div key={`${item.time}-${idx}`} className="train-item">
-                        <div>
-                          <div style={{ fontWeight: 700, fontSize: 13 }}>{cleanTitle(item.course?.courseTitle)}</div>
-                          <div className="muted" style={{ fontSize: 12 }}>{item.time} • {item.course?.roomNo || "Room TBA"}</div>
-                        </div>
-                        <span className="slot-badge">{item.slot}</span>
+
+                  {showCalAddForm && (
+                    <form
+                      onSubmit={e => handleAddSchedule(e, selectedIso)}
+                      style={{ marginBottom: 14, paddingBottom: 12, borderBottom: "1px solid rgba(212, 165, 74, 0.2)" }}
+                    >
+                      <input
+                        className="input"
+                        placeholder="Title (e.g. DSA Assignment / OS CT-1)"
+                        value={newItem.title}
+                        onChange={e => setNewItem({ ...newItem, title: e.target.value })}
+                        required
+                      />
+                      <div className="row">
+                        <select value={newItem.type} onChange={e => setNewItem({ ...newItem, type: e.target.value })}>
+                          <option value="ASSIGNMENT">Assignment</option>
+                          <option value="EXAM">Exam / CT</option>
+                          <option value="GENERAL">General</option>
+                        </select>
+                        <select value={newItem.subjectCode} onChange={e => setNewItem({ ...newItem, subjectCode: e.target.value })}>
+                          <option value="">Select Subject</option>
+                          {uniqueCourses.map(([code, title]) => (
+                            <option key={code} value={code}>{code} — {title}</option>
+                          ))}
+                        </select>
                       </div>
-                    ))
+                      {newItem.type === "EXAM" && (
+                        <div className="exam-time-hint">
+                          {previewExamSlot
+                            ? `Exam time auto-set to subject slot: ${previewExamSlot.time}${previewExamSlot.roomNo ? ` (${previewExamSlot.roomNo})` : ""}`
+                            : "Subject not found on this Day Order — defaults to 9:00 AM"}
+                        </div>
+                      )}
+                      <textarea
+                        className="input"
+                        rows="2"
+                        placeholder="Notes (optional)"
+                        value={newItem.notes}
+                        onChange={e => setNewItem({ ...newItem, notes: e.target.value })}
+                      />
+                      <button className="btn">Save to {selectedIso}</button>
+                    </form>
+                  )}
+
+                  {selectedCalItems.length === 0 ? (
+                    <p className="muted">No assignments or exams on this date. Tap <strong>+ Add</strong> to add one.</p>
+                  ) : (
+                    selectedCalItems.map(({ item, idx }) => {
+                      const badgeClass = item.type === "EXAM" ? "type-exam" : item.type === "GENERAL" ? "type-general" : "type-assignment";
+                      const examTime = formatExamTimeLabel(item);
+                      return (
+                        <div key={item.externalId || idx} className="class-item" style={{ opacity: item.isCompleted ? 0.55 : 1 }}>
+                          <div className="row" style={{ width: "100%" }}>
+                            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                              <span className={`room-tag ${badgeClass}`}>{item.type}</span>
+                              <span className="muted" style={{ fontSize: 11 }}>{item.subjectCode}</span>
+                            </div>
+                            {examTime && <span className="slot-badge">{examTime}</span>}
+                          </div>
+                          <div style={{ fontWeight: 700, fontSize: 14, textDecoration: item.isCompleted ? "line-through" : "none" }}>
+                            {item.title}
+                          </div>
+                          {item.notes && <div className="muted" style={{ fontSize: 12 }}>{item.notes}</div>}
+                          <div className="row" style={{ width: "100%", marginTop: 4 }}>
+                            <button className="btn btn-secondary btn-sm" onClick={() => toggleComplete(idx)}>
+                              {item.isCompleted ? "Undo" : "Mark Done"}
+                            </button>
+                            <button className="btn btn-secondary btn-sm" onClick={() => deleteScheduleItem(idx)}>Delete</button>
+                          </div>
+                        </div>
+                      );
+                    })
                   )}
                 </div>
               </>
@@ -725,7 +882,7 @@ export default function App() {
                 </div>
 
                 {showAddForm && (
-                  <form className="card" onSubmit={handleAddSchedule}>
+                  <form className="card" onSubmit={e => handleAddSchedule(e)}>
                     <h2>Add to Schedule</h2>
                     <input className="input" placeholder="Title (e.g. OS Unit 3 CT / DSA Lab)" value={newItem.title} onChange={e => setNewItem({ ...newItem, title: e.target.value })} required />
                     <div className="row">
@@ -742,6 +899,13 @@ export default function App() {
                         <option key={code} value={code}>{code} — {title}</option>
                       ))}
                     </select>
+                    {newItem.type === "EXAM" && (
+                      <div className="exam-time-hint">
+                        {previewExamSlot
+                          ? `Exam time auto-set to subject slot: ${previewExamSlot.time}${previewExamSlot.roomNo ? ` (${previewExamSlot.roomNo})` : ""}`
+                          : "Subject not found on this Day Order — defaults to 9:00 AM"}
+                      </div>
+                    )}
                     <textarea className="input" rows="2" placeholder="Notes (syllabus, room, etc.)" value={newItem.notes} onChange={e => setNewItem({ ...newItem, notes: e.target.value })} />
                     <button className="btn">Save to Cloud Schedule</button>
                   </form>
@@ -755,10 +919,14 @@ export default function App() {
                     filteredSchedule.map(({ item, idx }) => {
                       const dueStr = item.dueTimestampMillis ? new Date(item.dueTimestampMillis).toLocaleDateString() : "No due date";
                       const badgeClass = item.type === "EXAM" ? "type-exam" : item.type === "GENERAL" ? "type-general" : "type-assignment";
+                      const examTime = formatExamTimeLabel(item);
                       return (
                         <div key={item.externalId || idx} className="class-item" style={{ opacity: item.isCompleted ? 0.55 : 1 }}>
                           <div className="row" style={{ width: "100%" }}>
-                            <span className={`room-tag ${badgeClass}`}>{item.type}</span>
+                            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                              <span className={`room-tag ${badgeClass}`}>{item.type}</span>
+                              {examTime && <span className="slot-badge">{examTime}</span>}
+                            </div>
                             <span className="muted" style={{ fontSize: 12 }}>{dueStr}</span>
                           </div>
                           <div style={{ fontWeight: 700, fontSize: 15, textDecoration: item.isCompleted ? "line-through" : "none" }}>
