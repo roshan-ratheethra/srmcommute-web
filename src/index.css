@@ -138,3 +138,63 @@ body {
 }
 .nav button.active { color: #f7d37e; }
 .nav svg { width: 20px; height: 20px; }
+
+.cal-dots { display: flex; gap: 3px; justify-content: center; align-items: center; min-height: 6px; margin: 2px 0; }
+.cal-dot { width: 5px; height: 5px; border-radius: 50%; }
+.dot-exam { background: #ff6b6b; }
+.dot-assignment { background: #f7d37e; }
+.dot-general { background: #7ee081; }
+.dot-event { background: #6ec6ff; }
+.event-banner {
+  background: rgba(229, 184, 88, 0.12);
+  border: 1px solid rgba(229, 184, 88, 0.35);
+  border-radius: 10px;
+  padding: 8px 11px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #f7d37e;
+}
+.event-banner.holiday {
+  background: rgba(255, 107, 107, 0.12);
+  border-color: rgba(255, 107, 107, 0.38);
+  color: #ff9c9c;
+}
+.section-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: #b59f7e;
+  margin: 10px 0 6px;
+}
+
+.cal-dots { display: flex; gap: 3px; justify-content: center; align-items: center; min-height: 6px; margin: 2px 0; }
+.cal-dot { width: 5px; height: 5px; border-radius: 50%; }
+.dot-exam { background: #ff6b6b; }
+.dot-assignment { background: #f7d37e; }
+.dot-general { background: #7ee081; }
+.dot-event { background: #6ec6ff; }
+.event-banner {
+  background: rgba(229, 184, 88, 0.12);
+  border: 1px solid rgba(229, 184, 88, 0.35);
+  border-radius: 10px;
+  padding: 8px 11px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #f7d37e;
+}
+.event-banner.holiday {
+  background: rgba(255, 107, 107, 0.12);
+  border-color: rgba(255, 107, 107, 0.38);
+  color: #ff9c9c;
+}
+.section-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: #b59f7e;
+  margin: 10px 0 6px;
+}
