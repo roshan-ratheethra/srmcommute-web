@@ -1,13 +1,29 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useCallback } from "react";
 import { api } from "./api";
-import { STATIONS, findStation, formatMins, getCommutePlan } from "./data/trains";
+import CalendarTab from "./components/CalendarTab";
+import CommuteTab from "./components/CommuteTab";
+import IdTrackerTab from "./components/IdTrackerTab";
+import ProfFeedTab from "./components/ProfFeedTab";
+import SettingsView from "./components/SettingsView";
+import TimetableTab from "./components/TimetableTab";
+import { Icons } from "./components/Icons";
+import {
+  CarvedWoodCard,
+  EtchedGoldText,
+  FaqHelpModal,
+  FloatingPillNav,
+  WoodBackground,
+  WoodBrandHeader
+} from "./components/WoodTheme";
+import { LATEST_APK_URL, PRIVACY_POLICY_URL, isAdminUser } from "./config";
 
-const APK_URL = "https://github.com/roshan-ratheethra/srm-commute-privacy/releases/download/v1.0-beta/SRMCommute-Beta.apk";
-const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-const DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const MONTHS = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December"
+];
 
 function extractToken(res) {
-  return res?.token || res?.data?.token || res?.accessToken || res?.cookies || "";
+  return res?.token || res?.data?.token || res?.accessToken || res?.sessionCookies || res?.cookies || "";
 }
 
 function extractList(data) {
@@ -22,21 +38,28 @@ function parseStartMin(timeStr) {
   if (!timeStr) return null;
   const [start] = String(timeStr).split("-");
   const [h, m] = start.trim().split(":").map(Number);
-  return isNaN(h) || isNaN(m) ? null : h * 60 + m;
+  return Number.isNaN(h) || Number.isNaN(m) ? null : h * 60 + m;
 }
 
-function cleanTitle(str) {
-  return String(str || "").replace(/\\-/g, "-");
+function parseEndMin(timeStr) {
+  if (!timeStr) return null;
+  const parts = String(timeStr).split("-");
+  if (parts.length < 2) {
+    const s = parseStartMin(timeStr);
+    return s != null ? s + 50 : null;
+  }
+  const [h, m] = parts[1].trim().split(":").map(Number);
+  return Number.isNaN(h) || Number.isNaN(m) ? null : h * 60 + m;
 }
 
 function toIsoDate(y, mZero, d) {
   return `${y}-${String(mZero + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 }
 
-function formatReadableDate(iso) {
+function addDaysIso(iso, days) {
   const dt = new Date(`${iso}T12:00:00`);
-  if (isNaN(dt.getTime())) return iso;
-  return dt.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+  dt.setDate(dt.getDate() + days);
+  return toIsoDate(dt.getFullYear(), dt.getMonth(), dt.getDate());
 }
 
 function parseDayOrderNum(val) {
@@ -74,7 +97,7 @@ function buildCalendarMap(raw) {
     }
 
     const dt = new Date(`${iso}T12:00:00`);
-    if (!isNaN(dt.getTime()) && (dt.getDay() === 0 || dt.getDay() === 6) && (!dayOrder || dayOrder < 1)) {
+    if (!Number.isNaN(dt.getTime()) && (dt.getDay() === 0 || dt.getDay() === 6) && (!dayOrder || dayOrder < 1)) {
       isHoliday = true;
       dayOrder = 0;
     }
@@ -109,7 +132,7 @@ function buildCalendarMap(raw) {
     const rawDate = obj.dateIso || obj.date || obj.dayDate;
     if (!rawDate) continue;
     const dt = new Date(String(rawDate));
-    if (isNaN(dt.getTime())) continue;
+    if (Number.isNaN(dt.getTime())) continue;
     registerDay(
       toIsoDate(dt.getFullYear(), dt.getMonth(), dt.getDate()),
       obj.dayOrder ?? obj.day_order ?? obj.order ?? obj.day,
@@ -126,7 +149,7 @@ function estimateDayOrderFromAnchor(iso, anchor) {
   if (dow === 0 || dow === 6) return 0;
   if (!anchor?.anchorDate || !anchor?.anchorDayOrder) return null;
   const aDt = new Date(`${anchor.anchorDate}T12:00:00`);
-  if (isNaN(aDt.getTime())) return null;
+  if (Number.isNaN(aDt.getTime())) return null;
   let weekdays = 0;
   const step = dt >= aDt ? 1 : -1;
   const cur = new Date(aDt);
@@ -138,168 +161,284 @@ function estimateDayOrderFromAnchor(iso, anchor) {
   return ((((Number(anchor.anchorDayOrder) - 1) + weekdays) % 5) + 5) % 5 + 1;
 }
 
-function BackgroundLayer() {
-  return (
-    <>
-      <video className="bg-video" autoPlay loop muted playsInline>
-        <source src="/bg_train_loop.mp4" type="video/mp4" />
-      </video>
-      <div className="bg-overlay" />
-    </>
-  );
+function deriveFallbackName(emailStr) {
+  const clean = String(emailStr || "").trim().toLowerCase();
+  if (clean === "rr1953@srmist.edu.in" || clean.startsWith("rr1953@")) {
+    return "Roshan R Ratheethra";
+  }
+  if (clean.includes("@")) return clean.split("@")[0].toUpperCase();
+  return clean || "Student";
 }
 
-const Icons = {
-  train: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-      <rect x="4" y="3" width="16" height="14" rx="3" />
-      <path d="M4 11h16M8 17l-2 4M16 17l2 4M8.5 14h.01M15.5 14h.01" />
-    </svg>
-  ),
-  timetable: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-      <rect x="3" y="4" width="18" height="16" rx="2" />
-      <path d="M3 10h18M9 4v16" />
-    </svg>
-  ),
-  calendar: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-      <rect x="3" y="4" width="18" height="18" rx="2" />
-      <path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01" />
-    </svg>
-  ),
-  schedule: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-      <path d="M9 11l3 3L22 4" />
-      <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-    </svg>
-  ),
-  download: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-      <polyline points="7 10 12 15 17 10" />
-      <line x1="12" y1="15" x2="12" y2="3" />
-    </svg>
-  ),
-  settings: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-      <circle cx="12" cy="12" r="3" />
-      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z" />
-    </svg>
-  )
-};
+function cleanTitle(str) {
+  return String(str || "").replace(/\\-/g, "-").trim();
+}
 
 export default function App() {
-  const today = new Date();
-  const todayIso = toIsoDate(today.getFullYear(), today.getMonth(), today.getDate());
+  const [initialNow] = useState(() => new Date());
+  const realTodayIso = toIsoDate(
+    initialNow.getFullYear(),
+    initialNow.getMonth(),
+    initialNow.getDate()
+  );
+  const initialNowMin = initialNow.getHours() * 60 + initialNow.getMinutes();
 
   const [email, setEmail] = useState(() => localStorage.getItem("srm_email") || "");
   const [token, setToken] = useState(() => localStorage.getItem("srm_token") || "");
+  const [studentName, setStudentName] = useState(() => localStorage.getItem("srm_student_name") || "");
   const [password, setPassword] = useState("");
+  const [loginInput, setLoginInput] = useState(() => localStorage.getItem("srm_email") || "");
+
   const [tab, setTab] = useState("commute");
   const [showSettings, setShowSettings] = useState(false);
+  const [showHelpModal, setShowHelpModal] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   const [settings, setSettings] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem("srm_settings")) || {
-        boardingStation: "MKK", walkBufferMins: 20, morningPrepMins: 45, timingOffsetMins: 0
-      };
+      return (
+        JSON.parse(localStorage.getItem("srm_settings")) || {
+          boardingStation: "MKK",
+          walkBufferMins: 20,
+          morningPrepMins: 45,
+          timingOffsetMins: 0
+        }
+      );
     } catch {
       return { boardingStation: "MKK", walkBufferMins: 20, morningPrepMins: 45, timingOffsetMins: 0 };
     }
   });
+
   const [professorRules, setProfessorRules] = useState([]);
   const [scheduledItems, setScheduledItems] = useState(() => {
-    try { return JSON.parse(localStorage.getItem("srm_schedule")) || []; } catch { return []; }
+    try {
+      return JSON.parse(localStorage.getItem("srm_schedule")) || [];
+    } catch {
+      return [];
+    }
   });
 
-  const [selectedDay, setSelectedDay] = useState(1);
-  const [firstClassMin, setFirstClassMin] = useState(480);
   const [anchor, setAnchor] = useState(null);
-  const [timetable, setTimetable] = useState(() => { try { return JSON.parse(localStorage.getItem("srm_timetable")) || []; } catch { return []; } });
-  const [calendarMap, setCalendarMap] = useState(() => { try { return JSON.parse(localStorage.getItem("srm_calendar")) || {}; } catch { return {}; } });
+  const [timetable, setTimetable] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("srm_timetable")) || [];
+    } catch {
+      return [];
+    }
+  });
+  const [calendarMap, setCalendarMap] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("srm_calendar")) || {};
+    } catch {
+      return {};
+    }
+  });
 
-  const [calMonth, setCalMonth] = useState({ year: today.getFullYear(), month: today.getMonth() });
-  const [selectedIso, setSelectedIso] = useState(todayIso);
-  const [showCalAddForm, setShowCalAddForm] = useState(false);
+  const [devOverrideDate, setDevOverrideDate] = useState(() => {
+    const savedEmail = localStorage.getItem("srm_email") || "";
+    if (!isAdminUser(savedEmail)) return "";
+    return localStorage.getItem("srm_dev_date") || "";
+  });
 
-  const [schedFilter, setSchedFilter] = useState("ALL");
-  const [showAddForm, setShowAddForm] = useState(false);
-  const [newItem, setNewItem] = useState({ title: "", subjectCode: "", type: "ASSIGNMENT", dueDate: todayIso, notes: "" });
+  const effectiveTodayIso = isAdminUser(email) && devOverrideDate ? devOverrideDate : realTodayIso;
 
-  const [adminKey, setAdminKey] = useState(() => localStorage.getItem("srm_admin_key") || "");
+  const [selectedDayOverride, setSelectedDayOverride] = useState(null);
+  const [calMonth, setCalMonth] = useState(() => ({
+    year: initialNow.getFullYear(),
+    month: initialNow.getMonth()
+  }));
+  const [selectedIso, setSelectedIso] = useState(realTodayIso);
+
+  const [adminKey, setAdminKey] = useState(() => {
+    const savedEmail = localStorage.getItem("srm_email") || "";
+    return isAdminUser(savedEmail) ? localStorage.getItem("srm_admin_key") || "" : "";
+  });
   const [stats, setStats] = useState(null);
   const [statsErr, setStatsErr] = useState("");
 
+  const getDayInfo = useCallback(
+    iso => {
+      const dt = new Date(`${iso}T12:00:00`);
+      const dow = dt.getDay();
+      const weekendName = dow === 0 ? "Sunday" : dow === 6 ? "Saturday" : "";
+      const entry = calendarMap[iso];
+      if (entry) {
+        const reason = entry.event || (entry.dayOrder === 0 ? weekendName || "Holiday" : "");
+        return { ...entry, event: reason };
+      }
+      const est = estimateDayOrderFromAnchor(iso, anchor);
+      return {
+        dayOrder: est,
+        event: est === 0 ? weekendName || "Holiday" : "",
+        isHoliday: est === 0
+      };
+    },
+    [calendarMap, anchor]
+  );
+
+  // Resolve target date (today if classes remain, else tomorrow) matching Android MainViewModel.determineTargetDate
+  const resolvedCommuteTarget = useMemo(() => {
+    const todayInfo = getDayInfo(effectiveTodayIso);
+    const todayDO = todayInfo.dayOrder;
+    const todaySlots =
+      todayDO >= 1 && todayDO <= 5
+        ? timetable
+            .filter(s => String(s.dayOrder || "").toLowerCase() === `day ${todayDO}`)
+            .sort((a, b) => (parseStartMin(a.time) ?? 9999) - (parseStartMin(b.time) ?? 9999))
+        : [];
+
+    let useTomorrow = false;
+    if (todayInfo.isHoliday || !todayDO || todaySlots.length === 0) {
+      useTomorrow = true;
+    } else if (!(isAdminUser(email) && devOverrideDate)) {
+      const maxEnd = Math.max(...todaySlots.map(s => parseEndMin(s.time) ?? 960));
+      if (initialNowMin > maxEnd) useTomorrow = true;
+    }
+
+    const targetIso = useTomorrow ? addDaysIso(effectiveTodayIso, 1) : effectiveTodayIso;
+    const targetInfo = getDayInfo(targetIso);
+    const targetDO = targetInfo.dayOrder;
+    const targetSlots =
+      targetDO >= 1 && targetDO <= 5
+        ? timetable
+            .filter(s => String(s.dayOrder || "").toLowerCase() === `day ${targetDO}`)
+            .sort((a, b) => (parseStartMin(a.time) ?? 9999) - (parseStartMin(b.time) ?? 9999))
+        : [];
+
+    const firstInPerson = targetSlots.find(s => {
+      const r = String(s.course?.roomNo || "").toLowerCase();
+      const t = String(s.course?.courseTitle || "").toLowerCase();
+      return !r.includes("online") && !t.includes("online");
+    });
+
+    const firstClassMin = firstInPerson ? parseStartMin(firstInPerson.time) : null;
+
+    return {
+      targetIso,
+      isTargetTomorrow: useTomorrow,
+      targetDayOrder: targetDO,
+      isTargetHoliday: Boolean(targetInfo.isHoliday || !targetDO || (targetSlots.length > 0 && !firstInPerson)),
+      holidayReason:
+        targetInfo.event ||
+        (targetSlots.length > 0 && !firstInPerson ? "Online classes only — no commute needed" : ""),
+      firstClassMin
+    };
+  }, [effectiveTodayIso, getDayInfo, timetable, email, devOverrideDate, initialNowMin]);
+
+  const selectedDay =
+    selectedDayOverride ??
+    (resolvedCommuteTarget.targetDayOrder >= 1 && resolvedCommuteTarget.targetDayOrder <= 5
+      ? resolvedCommuteTarget.targetDayOrder
+      : 1);
+
   async function loadDashboard(userEmail, userToken) {
+    setLoading(true);
+    setError("");
     api.ping(userEmail).catch(() => {});
-    api.getAnchor().then(a => {
-      setAnchor(a);
-      const todayDo = estimateDayOrderFromAnchor(todayIso, a);
-      if (todayDo && todayDo >= 1 && todayDo <= 5) setSelectedDay(todayDo);
-      else if (a?.anchorDayOrder) setSelectedDay(Number(a.anchorDayOrder));
-    }).catch(() => {});
 
-    api.getUserData(userEmail).then(d => {
-      if (d?.commuteSettings) {
-        setSettings(d.commuteSettings);
-        localStorage.setItem("srm_settings", JSON.stringify(d.commuteSettings));
-      }
-      if (Array.isArray(d?.professorRules)) setProfessorRules(d.professorRules);
-      if (Array.isArray(d?.scheduledItems)) {
-        setScheduledItems(d.scheduledItems);
-        localStorage.setItem("srm_schedule", JSON.stringify(d.scheduledItems));
-      }
-    }).catch(() => {});
+    api
+      .getAnchor()
+      .then(a => {
+        setAnchor(a);
+      })
+      .catch(() => {});
 
-    if (!userToken) return;
-    const onAuthErr = (err) => {
+    api
+      .getUserData(userEmail)
+      .then(d => {
+        if (d?.commuteSettings) {
+          setSettings(d.commuteSettings);
+          localStorage.setItem("srm_settings", JSON.stringify(d.commuteSettings));
+        }
+        if (Array.isArray(d?.professorRules)) setProfessorRules(d.professorRules);
+        if (Array.isArray(d?.scheduledItems)) {
+          setScheduledItems(d.scheduledItems);
+          localStorage.setItem("srm_schedule", JSON.stringify(d.scheduledItems));
+        }
+      })
+      .catch(() => {});
+
+    if (!userToken) {
+      setLoading(false);
+      return;
+    }
+
+    const onAuthErr = err => {
       if (err?.status === 401 || err?.status === 403) {
         localStorage.removeItem("srm_token");
         setToken("");
         setError("SRM Academia session expired. Please sign in again.");
       }
     };
-    api.getTimetable(userToken).then(d => {
-      const list = extractList(d);
-      if (list.length) { setTimetable(list); localStorage.setItem("srm_timetable", JSON.stringify(list)); }
-    }).catch(onAuthErr);
-    api.getCalendar(userToken).then(d => {
-      const map = buildCalendarMap(d);
-      if (Object.keys(map).length) {
-        setCalendarMap(map);
-        localStorage.setItem("srm_calendar", JSON.stringify(map));
-        if (map[todayIso]?.dayOrder >= 1 && map[todayIso]?.dayOrder <= 5) setSelectedDay(map[todayIso].dayOrder);
+
+    try {
+      const [userRes, ttRes, calRes] = await Promise.allSettled([
+        api.getUserDetails(userToken),
+        api.getTimetable(userToken),
+        api.getCalendar(userToken)
+      ]);
+
+      if (userRes.status === "fulfilled") {
+        const fetchedName =
+          userRes.value?.studentDetails?.Name ||
+          userRes.value?.studentDetails?.["Student Name"] ||
+          userRes.value?.student?.name;
+        if (fetchedName && String(fetchedName).trim()) {
+          const clean = String(fetchedName).trim();
+          setStudentName(clean);
+          localStorage.setItem("srm_student_name", clean);
+        }
+      } else if (userRes.reason) {
+        onAuthErr(userRes.reason);
       }
-    }).catch(onAuthErr);
+
+      if (ttRes.status === "fulfilled") {
+        const list = extractList(ttRes.value);
+        if (list.length) {
+          setTimetable(list);
+          localStorage.setItem("srm_timetable", JSON.stringify(list));
+        }
+        const ttName = ttRes.value?.studentDetails?.Name || ttRes.value?.student?.name;
+        if (ttName && !localStorage.getItem("srm_student_name")) {
+          setStudentName(String(ttName).trim());
+          localStorage.setItem("srm_student_name", String(ttName).trim());
+        }
+      } else if (ttRes.reason) {
+        onAuthErr(ttRes.reason);
+      }
+
+      if (calRes.status === "fulfilled") {
+        const map = buildCalendarMap(calRes.value);
+        if (Object.keys(map).length) {
+          setCalendarMap(map);
+          localStorage.setItem("srm_calendar", JSON.stringify(map));
+        }
+      } else if (calRes.reason) {
+        onAuthErr(calRes.reason);
+      }
+    } finally {
+      setLoading(false);
+    }
   }
 
   useEffect(() => {
-    if (email && token) loadDashboard(email, token);
+    if (email && token) {
+      loadDashboard(email, token);
+    }
+    // Initial dashboard hydration on mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function syncUserData(nextSettings, nextItems) {
     if (!email) return;
-    api.saveUserData(email, {
-      commuteSettings: nextSettings,
-      professorRules,
-      scheduledItems: nextItems
-    }).catch(() => {});
-  }
-
-  function getDayInfo(iso) {
-    const dt = new Date(`${iso}T12:00:00`);
-    const dow = dt.getDay();
-    const weekendName = dow === 0 ? "Sunday" : dow === 6 ? "Saturday" : "";
-    const entry = calendarMap[iso];
-    if (entry) {
-      const reason = entry.event || (entry.dayOrder === 0 ? (weekendName || "Holiday") : "");
-      return { ...entry, event: reason };
-    }
-    const est = estimateDayOrderFromAnchor(iso, anchor);
-    return { dayOrder: est, event: est === 0 ? (weekendName || "Holiday") : "", isHoliday: est === 0 };
+    api
+      .saveUserData(email, {
+        commuteSettings: nextSettings,
+        professorRules,
+        scheduledItems: nextItems
+      })
+      .catch(() => {});
   }
 
   function resolveExamSlot(subjectCode, dateIso) {
@@ -308,9 +447,10 @@ export default function App() {
     if (!info?.dayOrder || info.dayOrder < 1 || info.dayOrder > 5) return null;
     const normCode = String(subjectCode).replace(/\s+/g, "").toUpperCase();
     const matches = timetable
-      .filter(s =>
-        String(s.dayOrder || "").toLowerCase() === `day ${info.dayOrder}` &&
-        String(s.course?.courseCode || "").replace(/\s+/g, "").toUpperCase() === normCode
+      .filter(
+        s =>
+          String(s.dayOrder || "").toLowerCase() === `day ${info.dayOrder}` &&
+          String(s.course?.courseCode || "").replace(/\s+/g, "").toUpperCase() === normCode
       )
       .sort((a, b) => (parseStartMin(a.time) ?? 9999) - (parseStartMin(b.time) ?? 9999));
     if (!matches.length) return null;
@@ -318,47 +458,74 @@ export default function App() {
     return { time: first.time, startMin: parseStartMin(first.time), roomNo: first.course?.roomNo || "" };
   }
 
-  const uniqueCourses = useMemo(() => {
+  const { uniqueCourses, courseNameMap } = useMemo(() => {
     const seen = new Map();
+    const map = {};
     for (const item of timetable) {
       const code = item.course?.courseCode;
-      if (code && !seen.has(code)) seen.set(code, cleanTitle(item.course?.courseTitle || code));
+      if (code) {
+        const title = cleanTitle(item.course?.courseTitle || code);
+        if (!seen.has(code)) seen.set(code, title);
+        map[String(code).trim().toUpperCase()] = title;
+      }
     }
-    return Array.from(seen.entries());
+    return { uniqueCourses: Array.from(seen.entries()), courseNameMap: map };
   }, [timetable]);
 
-  const dayClasses = useMemo(() => {
-    const label = `Day ${selectedDay}`;
-    return timetable
-      .filter(item => String(item.dayOrder || "").toLowerCase() === label.toLowerCase())
-      .sort((a, b) => (parseStartMin(a.time) ?? 9999) - (parseStartMin(b.time) ?? 9999));
-  }, [timetable, selectedDay]);
+  const scheduledByDate = useMemo(() => {
+    const grouped = {};
+    scheduledItems.forEach((item, idx) => {
+      if (!item.dueTimestampMillis) return;
+      const dt = new Date(Number(item.dueTimestampMillis));
+      if (Number.isNaN(dt.getTime())) return;
+      const iso = toIsoDate(dt.getFullYear(), dt.getMonth(), dt.getDate());
+      if (!grouped[iso]) grouped[iso] = [];
+      grouped[iso].push({ item, idx });
+    });
+    return grouped;
+  }, [scheduledItems]);
 
-  useEffect(() => {
-    if (!dayClasses.length) return;
-    const campusClass = dayClasses.find(c => String(c.course?.roomNo || "").toLowerCase() !== "online") || dayClasses[0];
-    const startMin = parseStartMin(campusClass.time);
-    if (startMin) setFirstClassMin(startMin);
-  }, [dayClasses]);
+  const profFeedUrgency = useMemo(() => {
+    const todayMid = new Date(`${effectiveTodayIso}T00:00:00`).getTime();
+    const valid = scheduledItems.filter(it => !it.isCompleted && it.dueTimestampMillis);
+    const hasOverdue = valid.some(
+      it => it.type === "ASSIGNMENT" && Number(it.dueTimestampMillis) < todayMid
+    );
+    if (hasOverdue) return "OVERDUE";
+    const tomorrowIso = addDaysIso(effectiveTodayIso, 1);
+    const hasDueSoon = valid.some(it => {
+      const dt = new Date(Number(it.dueTimestampMillis));
+      const iso = toIsoDate(dt.getFullYear(), dt.getMonth(), dt.getDate());
+      return iso === effectiveTodayIso || iso === tomorrowIso;
+    });
+    return hasDueSoon ? "DUE_SOON" : "NONE";
+  }, [scheduledItems, effectiveTodayIso]);
 
   async function handleLogin(e) {
     e.preventDefault();
     setError("");
+    const trimmed = loginInput.trim().toLowerCase();
+    if (!trimmed || !password) return;
+    const cleanEmail = trimmed.includes("@") ? trimmed : `${trimmed}@srmist.edu.in`;
     setLoading(true);
     try {
-      const cleanEmail = email.trim().toLowerCase();
       const res = await api.login(cleanEmail, password);
       const tok = extractToken(res);
       if (!tok) throw new Error("Login succeeded but no session token was returned.");
       localStorage.setItem("srm_email", cleanEmail);
       localStorage.setItem("srm_token", tok);
+      if (!isAdminUser(cleanEmail)) {
+        localStorage.removeItem("srm_dev_date");
+        localStorage.removeItem("srm_admin_key");
+        setDevOverrideDate("");
+        setAdminKey("");
+      }
       setEmail(cleanEmail);
       setToken(tok);
       setPassword("");
       await loadDashboard(cleanEmail, tok);
     } catch (err) {
       setError(err.message || "Login failed. Check your SRM Academia credentials.");
-    } finally {
       setLoading(false);
     }
   }
@@ -370,14 +537,14 @@ export default function App() {
   }
 
   function createScheduledItem(formValues) {
-    const dueDate = formValues.dueDate || selectedIso || todayIso;
-    const subjectCode = formValues.subjectCode || (uniqueCourses[0]?.[0] || "GENERAL");
+    const dueDate = formValues.dueDate || selectedIso || effectiveTodayIso;
+    const subjectCode = formValues.subjectCode || uniqueCourses[0]?.[0] || "GENERAL";
     let dueTimestampMillis = null;
 
     if (dueDate) {
       if (formValues.type === "EXAM") {
         const slot = resolveExamSlot(subjectCode, dueDate);
-        const startMin = slot?.startMin != null ? slot.startMin : 540; // 09:00 AM fallback
+        const startMin = slot?.startMin != null ? slot.startMin : 540;
         const hh = String(Math.floor(startMin / 60)).padStart(2, "0");
         const mm = String(startMin % 60).padStart(2, "0");
         dueTimestampMillis = new Date(`${dueDate}T${hh}:${mm}:00`).getTime();
@@ -402,17 +569,8 @@ export default function App() {
     syncUserData(settings, next);
   }
 
-  function handleAddSchedule(e, forcedDate) {
-    e.preventDefault();
-    if (!newItem.title.trim()) return;
-    createScheduledItem({ ...newItem, dueDate: forcedDate || newItem.dueDate });
-    setNewItem({ title: "", subjectCode: "", type: "ASSIGNMENT", dueDate: forcedDate || selectedIso || todayIso, notes: "" });
-    setShowAddForm(false);
-    setShowCalAddForm(false);
-  }
-
   function toggleComplete(idx) {
-    const next = scheduledItems.map((it, i) => i === idx ? { ...it, isCompleted: !it.isCompleted } : it);
+    const next = scheduledItems.map((it, i) => (i === idx ? { ...it, isCompleted: !it.isCompleted } : it));
     setScheduledItems(next);
     localStorage.setItem("srm_schedule", JSON.stringify(next));
     syncUserData(settings, next);
@@ -425,17 +583,8 @@ export default function App() {
     syncUserData(settings, next);
   }
 
-  function formatExamTimeLabel(item) {
-    if (item.type !== "EXAM" || !item.dueTimestampMillis) return null;
-    const dt = new Date(Number(item.dueTimestampMillis));
-    if (isNaN(dt.getTime())) return null;
-    const iso = toIsoDate(dt.getFullYear(), dt.getMonth(), dt.getDate());
-    const slot = resolveExamSlot(item.subjectCode, iso);
-    if (slot) return `${slot.time}${slot.roomNo ? ` • ${slot.roomNo}` : ""}`;
-    return dt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-  }
-
   async function fetchStats() {
+    if (!isAdminUser(email)) return;
     const cleanKey = adminKey.trim().replace(/^["']|["']$/g, "");
     if (!cleanKey) return;
     setStatsErr("");
@@ -444,528 +593,277 @@ export default function App() {
       const data = await api.getStats(cleanKey);
       setStats(data);
     } catch (err) {
-      setStatsErr(err.message === "Failed to fetch"
-        ? "Blocked by CORS on Render. Add x-admin-key to allowedHeaders in server.js and push."
-        : err.message);
+      setStatsErr(err.message || "Failed to fetch live stats.");
     }
+  }
+
+  async function handleSetAnchor(anchorDateIso, dayOrder) {
+    if (!isAdminUser(email)) throw new Error("Unauthorized");
+    const cleanKey = adminKey.trim().replace(/^["']|["']$/g, "");
+    if (!cleanKey) throw new Error("Enter ADMIN_SECRET first.");
+    const res = await api.setAnchor(cleanKey, anchorDateIso, dayOrder);
+    setAnchor({
+      anchorDate: res.anchorDate ?? null,
+      anchorDayOrder: res.anchorDayOrder ?? null
+    });
+  }
+
+  function handleSetDevOverrideDate(iso) {
+    if (!isAdminUser(email)) return;
+    setDevOverrideDate(iso);
+    localStorage.setItem("srm_dev_date", iso);
+    setSelectedIso(iso);
+    const dt = new Date(`${iso}T12:00:00`);
+    if (!Number.isNaN(dt.getTime())) {
+      setCalMonth({ year: dt.getFullYear(), month: dt.getMonth() });
+    }
+  }
+
+  function handleResetDevOverrideDate() {
+    setDevOverrideDate("");
+    localStorage.removeItem("srm_dev_date");
+    setSelectedIso(realTodayIso);
   }
 
   function logout() {
     localStorage.removeItem("srm_token");
+    localStorage.removeItem("srm_student_name");
+    localStorage.removeItem("srm_dev_date");
     setToken("");
+    setStudentName("");
+    setDevOverrideDate("");
     setShowSettings(false);
     setTimetable([]);
   }
 
+  const displayName = studentName || deriveFallbackName(email);
+
+  // Login Screen (Dark Wood & Gold Parity)
   if (!token) {
     return (
-      <>
-        <BackgroundLayer />
-        <div className="app-shell" style={{ display: "flex", alignItems: "center" }}>
-          <div className="card" style={{ width: "100%" }}>
-            <div style={{ textAlign: "center", marginBottom: 18 }}>
-              <img src="/logo.png" alt="SRMCommute" className="logo-lg" onError={e => { e.currentTarget.style.display = "none"; }} />
-              <span className="pill">SRM KTR • WEB APP</span>
-              <div className="brand" style={{ fontSize: 28, marginTop: 8 }}>SRMCommute</div>
-              <p className="muted" style={{ marginTop: 6 }}>
-                Academia timetable, Day Order calendar & Potheri suburban trains — right in your browser.
-              </p>
+      <div className="app-viewport">
+        <WoodBackground />
+        <main
+          className="app-shell"
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "center",
+            padding: "24px 20px"
+          }}
+        >
+          <div style={{ textAlign: "center", marginBottom: 22 }}>
+            <img
+              src="/logo.png"
+              alt="SRMCommute"
+              style={{
+                width: 68,
+                height: 68,
+                borderRadius: 18,
+                border: "1.5px solid var(--gold-bright)",
+                boxShadow: "0 10px 26px rgba(0, 0, 0, 0.6)",
+                marginBottom: 12
+              }}
+              onError={e => {
+                e.currentTarget.style.display = "none";
+              }}
+            />
+            <div>
+              <EtchedGoldText size={28}>SRM COMMUTE</EtchedGoldText>
             </div>
-            <form onSubmit={handleLogin}>
-              <input className="input" type="email" placeholder="SRM Email (e.g. ab1234@srmist.edu.in)" value={email} onChange={e => setEmail(e.target.value)} required />
-              <input className="input" type="password" placeholder="Academia Password" value={password} onChange={e => setPassword(e.target.value)} required />
-              {error && <div className="error">{error}</div>}
-              <button className="btn" disabled={loading}>
+            <div style={{ marginTop: 4, fontSize: 13, fontFamily: "Georgia, serif", color: "rgba(245, 239, 230, 0.8)" }}>
+              enter SRM user ID and Password
+            </div>
+          </div>
+
+          <CarvedWoodCard>
+            <form onSubmit={handleLogin} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              <input
+                className="wood-input"
+                type="text"
+                placeholder="NetID or SRM Email (e.g. ab1234@srmist.edu.in)"
+                value={loginInput}
+                onChange={e => setLoginInput(e.target.value)}
+                required
+              />
+              <input
+                className="wood-input"
+                type="password"
+                placeholder="Academia Password"
+                value={password}
+                onChange={e => setPassword(e.target.value)}
+                required
+              />
+              {error && <div className="error-text">{error}</div>}
+              <button className="wood-btn-gold" disabled={loading} style={{ height: 46, fontSize: 15 }}>
                 {loading ? "Signing in to SRM Academia..." : "Sign In"}
               </button>
             </form>
-            <div style={{ marginTop: 14, paddingTop: 14, borderTop: "1px solid rgba(212, 165, 74, 0.2)", textAlign: "center" }}>
-              <p className="muted" style={{ fontSize: 12, marginBottom: 8 }}>
-                Want automatic wake-up alarms on Android?
-              </p>
-              <a className="btn btn-secondary" href={APK_URL} download style={{ display: "block", textDecoration: "none" }}>
-                Download Android App (APK)
+
+            <div
+              style={{
+                marginTop: 16,
+                paddingTop: 14,
+                borderTop: "1px solid rgba(199, 150, 69, 0.24)",
+                textAlign: "center"
+              }}
+            >
+              <div className="muted-text" style={{ marginBottom: 8 }}>
+                Want Wake-Up Alarms, RailOne Alerts &amp; ID Card Exit Guard?
+              </div>
+              <a
+                href={LATEST_APK_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                download
+                className="wood-btn-outline"
+              >
+                <span style={{ width: 15, height: 15, display: "inline-flex" }}>{Icons.download}</span>
+                <span>Download Android APK</span>
+              </a>
+            </div>
+          </CarvedWoodCard>
+
+          <div style={{ textAlign: "center", marginTop: 18 }}>
+            <div style={{ fontSize: 11, fontFamily: "Georgia, serif", color: "rgba(245, 239, 230, 0.55)" }}>
+              SRMCommute is an independent student-built companion for SRM IST KTR and is not affiliated with SRMIST.
+            </div>
+            <div style={{ marginTop: 8 }}>
+              <a
+                href={PRIVACY_POLICY_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ fontSize: 11.5, fontWeight: 700, color: "var(--gold-highlight)", textDecoration: "none" }}
+              >
+                Privacy Policy
               </a>
             </div>
           </div>
-        </div>
-      </>
+        </main>
+      </div>
     );
   }
 
-  const station = findStation(settings.boardingStation);
-  const plan = getCommutePlan(settings.boardingStation, firstClassMin, settings.walkBufferMins, settings.morningPrepMins, settings.timingOffsetMins);
-
-  const firstWeekday = new Date(calMonth.year, calMonth.month, 1).getDay();
-  const daysInMonth = new Date(calMonth.year, calMonth.month + 1, 0).getDate();
-  const calCells = [];
-  for (let i = 0; i < firstWeekday; i++) calCells.push(null);
-  for (let d = 1; d <= daysInMonth; d++) calCells.push(toIsoDate(calMonth.year, calMonth.month, d));
-
-  const scheduledByDate = {};
-  scheduledItems.forEach((item, idx) => {
-    if (!item.dueTimestampMillis) return;
-    const dt = new Date(Number(item.dueTimestampMillis));
-    if (isNaN(dt.getTime())) return;
-    const iso = toIsoDate(dt.getFullYear(), dt.getMonth(), dt.getDate());
-    if (!scheduledByDate[iso]) scheduledByDate[iso] = [];
-    scheduledByDate[iso].push({ item, idx });
-  });
-
-  const selectedCalInfo = getDayInfo(selectedIso);
-  const selectedCalItems = scheduledByDate[selectedIso] || [];
-
-  const filteredSchedule = scheduledItems
-    .map((item, idx) => ({ item, idx }))
-    .filter(({ item }) => schedFilter === "ALL" || item.type === schedFilter);
-
-  const activeExamDate = showCalAddForm ? selectedIso : newItem.dueDate;
-  const previewExamSlot = newItem.type === "EXAM"
-    ? resolveExamSlot(newItem.subjectCode || uniqueCourses[0]?.[0], activeExamDate)
-    : null;
-
   return (
-    <>
-      <BackgroundLayer />
-      <div className="app-shell">
-        <div className="header">
-          <div className="brand-wrap">
-            <img src="/logo.png" alt="SRMCommute" className="logo-sm" onError={e => { e.currentTarget.style.display = "none"; }} />
-            <div className="brand">SRMCommute</div>
-          </div>
-          <div className="header-right">
-            <span className="pill">Day {selectedDay} • {station.code}</span>
-            <a className="icon-btn" href={APK_URL} download title="Download Android App (APK)">
-              {Icons.download}
-            </a>
-            <button
-              className={`icon-btn ${showSettings ? "active" : ""}`}
-              title="Settings"
-              onClick={() => setShowSettings(s => !s)}
+    <div className="app-viewport">
+      <WoodBackground />
+      <main className="app-shell">
+        <WoodBrandHeader
+          title={showSettings ? "SETTINGS" : "SRM COMMUTE"}
+          showBackButton={showSettings}
+          onBackClick={() => setShowSettings(false)}
+          onRefreshClick={() => loadDashboard(email, token)}
+          onInfoClick={() => setShowHelpModal(true)}
+          onSettingsClick={() => setShowSettings(s => !s)}
+          isLoading={loading}
+          settingsActive={showSettings}
+        />
+
+        {error && (
+          <div style={{ padding: "0 16px 8px" }}>
+            <div
+              style={{
+                padding: "8px 12px",
+                borderRadius: 10,
+                background: "rgba(239, 68, 68, 0.16)",
+                border: "1px solid rgba(239, 68, 68, 0.45)",
+                color: "#fca5a5",
+                fontSize: 12.5
+              }}
             >
-              {Icons.settings}
-            </button>
+              {error}
+            </div>
           </div>
-        </div>
+        )}
 
         {showSettings ? (
-          <>
-            <div className="row" style={{ marginBottom: 12 }}>
-              <div style={{ fontWeight: 800, color: "#f7d37e", fontSize: 16 }}>Settings</div>
-              <button className="btn btn-secondary btn-sm" onClick={() => setShowSettings(false)}>Done</button>
-            </div>
-
-            <div className="card">
-              <h2>Commute Preferences</h2>
-              <label className="muted">Boarding Station</label>
-              <select value={settings.boardingStation} onChange={e => saveSettings({ ...settings, boardingStation: e.target.value })}>
-                {STATIONS.map(s => (
-                  <option key={s.code} value={s.code}>{s.name} ({s.code}) — {s.minutesToPoti} min</option>
-                ))}
-              </select>
-              <label className="muted">Walk Buffer at Potheri (mins)</label>
-              <input className="input" type="number" value={settings.walkBufferMins} onChange={e => saveSettings({ ...settings, walkBufferMins: Number(e.target.value) })} />
-              <label className="muted">Morning Prep Time (mins)</label>
-              <input className="input" type="number" value={settings.morningPrepMins} onChange={e => saveSettings({ ...settings, morningPrepMins: Number(e.target.value) })} />
-            </div>
-
-            <div className="card">
-              <h2>Get the Android App</h2>
-              <p className="muted" style={{ marginBottom: 12 }}>
-                Install the Android beta for automatic wake-up alarms and offline access. Your timetable and schedule stay synced.
-              </p>
-              <a className="btn" href={APK_URL} download style={{ display: "block", textAlign: "center", textDecoration: "none" }}>
-                Download Android App (APK)
-              </a>
-            </div>
-
-            <div className="card">
-              <h2>Admin: Live Unique Users</h2>
-              <div className="row" style={{ marginBottom: 10 }}>
-                <input className="input" style={{ margin: 0 }} type="password" placeholder="Enter ADMIN_SECRET" value={adminKey} onChange={e => setAdminKey(e.target.value)} />
-                <button className="btn btn-sm" style={{ padding: "11px 16px" }} onClick={fetchStats}>Load</button>
-              </div>
-              {statsErr && <div className="error">{statsErr}</div>}
-              {stats && (
-                <>
-                  <div className="grid-3">
-                    <div className="stat-box"><div className="stat-val">{stats.totalUsers}</div><div className="stat-lbl">Unique People</div></div>
-                    <div className="stat-box"><div className="stat-val">{stats.dailyActive}</div><div className="stat-lbl">Active 24h</div></div>
-                    <div className="stat-box"><div className="stat-val">{stats.weeklyActive}</div><div className="stat-lbl">Active 7d</div></div>
-                  </div>
-                  <p className="muted" style={{ marginTop: 8, fontSize: 12, textAlign: "center" }}>
-                    Web: {stats.webUsers ?? 0} • Android APK: {stats.apkUsers ?? 0}
-                  </p>
-                </>
-              )}
-            </div>
-
-            <div className="card">
-              <p className="muted" style={{ marginBottom: 10 }}>Signed in as <strong>{email}</strong></p>
-              <button className="btn btn-secondary" onClick={logout}>Sign Out</button>
-            </div>
-          </>
+          <SettingsView
+            email={email}
+            studentName={displayName}
+            settings={settings}
+            onSaveSettings={saveSettings}
+            onLogout={logout}
+            anchor={anchor}
+            adminKey={adminKey}
+            setAdminKey={setAdminKey}
+            stats={stats}
+            statsErr={statsErr}
+            onFetchStats={fetchStats}
+            onSetAnchor={handleSetAnchor}
+          />
         ) : (
           <>
             {tab === "commute" && (
-              <>
-                <div className="day-tabs">
-                  {[1, 2, 3, 4, 5].map(d => (
-                    <button key={d} className={`day-tab ${selectedDay === d ? "active" : ""}`} onClick={() => setSelectedDay(d)}>
-                      Day {d}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="card">
-                  <div className="row" style={{ marginBottom: 10 }}>
-                    <h2 style={{ margin: 0 }}>Commute to Potheri</h2>
-                    <select style={{ width: "auto", margin: 0, padding: "6px 10px" }} value={firstClassMin} onChange={e => setFirstClassMin(Number(e.target.value))}>
-                      <option value={480}>Class @ 8:00 AM</option>
-                      <option value={530}>Class @ 8:50 AM</option>
-                      <option value={585}>Class @ 9:45 AM</option>
-                      <option value={640}>Class @ 10:40 AM</option>
-                      <option value={750}>Class @ 12:30 PM</option>
-                      <option value={805}>Class @ 1:25 PM</option>
-                      <option value={860}>Class @ 2:20 PM</option>
-                    </select>
-                  </div>
-                  <div className="grid-3">
-                    <div className="stat-box">
-                      <div className="stat-val" style={{ fontSize: 16 }}>{plan.targetTrain ? formatMins(plan.targetTrain.depMin) : "--"}</div>
-                      <div className="stat-lbl">Best Train ({station.code})</div>
-                    </div>
-                    <div className="stat-box">
-                      <div className="stat-val" style={{ fontSize: 16 }}>{plan.backupTrain ? formatMins(plan.backupTrain.depMin) : "--"}</div>
-                      <div className="stat-lbl">Backup Train</div>
-                    </div>
-                    <div className="stat-box">
-                      <div className="stat-val" style={{ fontSize: 16 }}>{plan.wakeUpMin ? formatMins(plan.wakeUpMin) : "--"}</div>
-                      <div className="stat-lbl">Wake Up</div>
-                    </div>
-                  </div>
-                  <p className="muted" style={{ marginTop: 10, fontSize: 12 }}>
-                    From <strong>{station.name}</strong> ({station.minutesToPoti} min to Potheri) • Reach by {formatMins(plan.maxArr)}
-                  </p>
-                </div>
-
-                <div className="card">
-                  <h2>All Suburban Trains ({station.code} → POTI)</h2>
-                  {plan.trains.map(t => {
-                    const isTarget = plan.targetTrain?.trainNumber === t.trainNumber;
-                    return (
-                      <div key={t.trainNumber} className={`train-item ${isTarget ? "highlight" : ""}`}>
-                        <div>
-                          <div style={{ fontWeight: 700, fontSize: 15 }}>{formatMins(t.depMin)} → {formatMins(t.arrMin)}</div>
-                          <div className="muted" style={{ fontSize: 12 }}>#{t.trainNumber} • {t.trainName}</div>
-                        </div>
-                        {isTarget && <span className="pill">BEST</span>}
-                      </div>
-                    );
-                  })}
-                </div>
-              </>
+              <CommuteTab
+                studentName={displayName}
+                settings={settings}
+                firstClassMin={resolvedCommuteTarget.firstClassMin ?? 480}
+                hasResolvedClass={resolvedCommuteTarget.firstClassMin != null}
+                isTargetHoliday={resolvedCommuteTarget.isTargetHoliday}
+                holidayReason={resolvedCommuteTarget.holidayReason}
+                targetDayOrder={resolvedCommuteTarget.targetDayOrder}
+              />
             )}
 
             {tab === "timetable" && (
-              <>
-                <div className="day-tabs">
-                  {[1, 2, 3, 4, 5].map(d => (
-                    <button key={d} className={`day-tab ${selectedDay === d ? "active" : ""}`} onClick={() => setSelectedDay(d)}>
-                      Day {d}
-                    </button>
-                  ))}
-                </div>
-                <div className="card">
-                  <h2>Day {selectedDay} Schedule ({dayClasses.length} classes)</h2>
-                  {dayClasses.length === 0 ? (
-                    <p className="muted">No classes scheduled for Day {selectedDay}.</p>
-                  ) : (
-                    dayClasses.map((item, idx) => (
-                      <div key={`${item.time}-${idx}`} className="class-item">
-                        <div className="row" style={{ width: "100%" }}>
-                          <span style={{ fontWeight: 800, color: "#f7d37e", fontSize: 13 }}>{item.time}</span>
-                          <div style={{ display: "flex", gap: 6 }}>
-                            {item.course?.roomNo && <span className="room-tag">{item.course.roomNo}</span>}
-                            <span className="slot-badge">{item.slot}</span>
-                          </div>
-                        </div>
-                        <div style={{ fontWeight: 700, fontSize: 15, marginTop: 2 }}>
-                          {cleanTitle(item.course?.courseTitle || item.course?.courseCode)}
-                        </div>
-                        <div className="muted" style={{ fontSize: 12 }}>
-                          {item.course?.courseCode} • {item.course?.facultyName}
-                        </div>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </>
+              <TimetableTab
+                email={email}
+                timetable={timetable}
+                selectedDay={selectedDay}
+                activeDayOrder={resolvedCommuteTarget.targetDayOrder}
+                isTargetTomorrow={resolvedCommuteTarget.isTargetTomorrow}
+                onSelectDay={setSelectedDayOverride}
+                devOverrideDate={devOverrideDate}
+                onSetDevOverrideDate={handleSetDevOverrideDate}
+                onResetDevOverrideDate={handleResetDevOverrideDate}
+              />
             )}
 
             {tab === "calendar" && (
-              <>
-                <div className="card">
-                  <div className="row" style={{ marginBottom: 12 }}>
-                    <button
-                      className="btn btn-secondary btn-sm"
-                      onClick={() => setCalMonth(c => c.month === 0 ? { year: c.year - 1, month: 11 } : { ...c, month: c.month - 1 })}
-                    >
-                      ‹
-                    </button>
-                    <h2 style={{ margin: 0 }}>{MONTHS[calMonth.month]} {calMonth.year}</h2>
-                    <button
-                      className="btn btn-secondary btn-sm"
-                      onClick={() => setCalMonth(c => c.month === 11 ? { year: c.year + 1, month: 0 } : { ...c, month: c.month + 1 })}
-                    >
-                      ›
-                    </button>
-                  </div>
-                  <div className="cal-grid">
-                    {DOW.map(d => <div key={d} className="cal-dow">{d}</div>)}
-                    {calCells.map((iso, i) => {
-                      if (!iso) return <div key={`e-${i}`} className="cal-cell empty" />;
-                      const info = getDayInfo(iso);
-                      const isOff = info.dayOrder === 0;
-                      const dayNum = Number(iso.split("-")[2]);
-                      const dayTasks = scheduledByDate[iso] || [];
-                      const hasAssign = dayTasks.some(t => t.item.type === "ASSIGNMENT");
-                      const hasExam = dayTasks.some(t => t.item.type === "EXAM");
-                      const hasGeneral = dayTasks.some(t => t.item.type === "GENERAL");
-                      const hasNamedEvent = Boolean(info.event && info.event !== "Saturday" && info.event !== "Sunday" && info.event !== "Holiday");
-                      return (
-                        <button
-                          key={iso}
-                          className={`cal-cell ${iso === todayIso ? "today" : ""} ${iso === selectedIso ? "selected" : ""} ${isOff ? "holiday" : ""}`}
-                          onClick={() => {
-                            setSelectedIso(iso);
-                            setNewItem(n => ({ ...n, dueDate: iso }));
-                            if (info.dayOrder >= 1 && info.dayOrder <= 5) setSelectedDay(info.dayOrder);
-                          }}
-                        >
-                          <span className="cal-num">{dayNum}</span>
-                          <div className="cal-dots">
-                            {hasAssign && <span className="cal-dot dot-assignment" title="Assignment" />}
-                            {hasExam && <span className="cal-dot dot-exam" title="Exam / CT" />}
-                            {hasGeneral && <span className="cal-dot dot-general" title="General" />}
-                            {hasNamedEvent && <span className="cal-dot dot-event" title={info.event} />}
-                          </div>
-                          {info.dayOrder >= 1 && info.dayOrder <= 5 ? (
-                            <span className="cal-do">D{info.dayOrder}</span>
-                          ) : isOff ? (
-                            <span className="cal-do off">OFF</span>
-                          ) : (
-                            <span style={{ fontSize: 9, color: "#6f5d44" }}>—</span>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div className="card">
-                  <div className="row" style={{ marginBottom: 10 }}>
-                    <div>
-                      <h2 style={{ margin: 0 }}>{formatReadableDate(selectedIso)}</h2>
-                      <span className="muted" style={{ fontSize: 12 }}>
-                        {selectedCalInfo.dayOrder >= 1 && selectedCalInfo.dayOrder <= 5
-                          ? `Day Order ${selectedCalInfo.dayOrder}`
-                          : selectedCalInfo.dayOrder === 0 ? "Holiday / Off" : "No Day Order"}
-                      </span>
-                    </div>
-                    <button
-                      className="btn btn-sm"
-                      onClick={() => {
-                        setNewItem(n => ({ ...n, dueDate: selectedIso }));
-                        setShowCalAddForm(v => !v);
-                      }}
-                    >
-                      {showCalAddForm ? "Close" : "+ Add"}
-                    </button>
-                  </div>
-
-                  {selectedCalInfo.event && (
-                    <div className={`event-banner ${selectedCalInfo.dayOrder === 0 ? "holiday" : ""}`}>
-                      {selectedCalInfo.event}
-                    </div>
-                  )}
-
-                  {showCalAddForm && (
-                    <form
-                      onSubmit={e => handleAddSchedule(e, selectedIso)}
-                      style={{ marginBottom: 14, paddingBottom: 12, borderBottom: "1px solid rgba(212, 165, 74, 0.2)" }}
-                    >
-                      <input
-                        className="input"
-                        placeholder="Title (e.g. DSA Assignment / OS CT-1)"
-                        value={newItem.title}
-                        onChange={e => setNewItem({ ...newItem, title: e.target.value })}
-                        required
-                      />
-                      <div className="row">
-                        <select value={newItem.type} onChange={e => setNewItem({ ...newItem, type: e.target.value })}>
-                          <option value="ASSIGNMENT">Assignment</option>
-                          <option value="EXAM">Exam / CT</option>
-                          <option value="GENERAL">General</option>
-                        </select>
-                        <select value={newItem.subjectCode} onChange={e => setNewItem({ ...newItem, subjectCode: e.target.value })}>
-                          <option value="">Select Subject</option>
-                          {uniqueCourses.map(([code, title]) => (
-                            <option key={code} value={code}>{code} — {title}</option>
-                          ))}
-                        </select>
-                      </div>
-                      {newItem.type === "EXAM" && (
-                        <div className="exam-time-hint">
-                          {previewExamSlot
-                            ? `Exam time auto-set to subject slot: ${previewExamSlot.time}${previewExamSlot.roomNo ? ` (${previewExamSlot.roomNo})` : ""}`
-                            : "Subject not found on this Day Order — defaults to 9:00 AM"}
-                        </div>
-                      )}
-                      <textarea
-                        className="input"
-                        rows="2"
-                        placeholder="Notes (optional)"
-                        value={newItem.notes}
-                        onChange={e => setNewItem({ ...newItem, notes: e.target.value })}
-                      />
-                      <button className="btn">Save to {selectedIso}</button>
-                    </form>
-                  )}
-
-                  {selectedCalItems.length === 0 ? (
-                    <p className="muted">No assignments or exams on this date. Tap <strong>+ Add</strong> to add one.</p>
-                  ) : (
-                    selectedCalItems.map(({ item, idx }) => {
-                      const badgeClass = item.type === "EXAM" ? "type-exam" : item.type === "GENERAL" ? "type-general" : "type-assignment";
-                      const examTime = formatExamTimeLabel(item);
-                      return (
-                        <div key={item.externalId || idx} className="class-item" style={{ opacity: item.isCompleted ? 0.55 : 1 }}>
-                          <div className="row" style={{ width: "100%" }}>
-                            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                              <span className={`room-tag ${badgeClass}`}>{item.type}</span>
-                              <span className="muted" style={{ fontSize: 11 }}>{item.subjectCode}</span>
-                            </div>
-                            {examTime && <span className="slot-badge">{examTime}</span>}
-                          </div>
-                          <div style={{ fontWeight: 700, fontSize: 14, textDecoration: item.isCompleted ? "line-through" : "none" }}>
-                            {item.title}
-                          </div>
-                          {item.notes && <div className="muted" style={{ fontSize: 12 }}>{item.notes}</div>}
-                          <div className="row" style={{ width: "100%", marginTop: 4 }}>
-                            <button className="btn btn-secondary btn-sm" onClick={() => toggleComplete(idx)}>
-                              {item.isCompleted ? "Undo" : "Mark Done"}
-                            </button>
-                            <button className="btn btn-secondary btn-sm" onClick={() => deleteScheduleItem(idx)}>Delete</button>
-                          </div>
-                        </div>
-                      );
-                    })
-                  )}
-                </div>
-              </>
+              <CalendarTab
+                todayIso={effectiveTodayIso}
+                calMonth={calMonth}
+                setCalMonth={setCalMonth}
+                selectedIso={selectedIso}
+                setSelectedIso={setSelectedIso}
+                getDayInfo={getDayInfo}
+                scheduledByDate={scheduledByDate}
+                uniqueCourses={uniqueCourses}
+                resolveExamSlot={resolveExamSlot}
+                onSelectDayOrder={setSelectedDayOverride}
+                onCreateScheduledItem={createScheduledItem}
+                onToggleComplete={toggleComplete}
+                onDeleteScheduleItem={deleteScheduleItem}
+              />
             )}
 
-            {tab === "schedule" && (
-              <>
-                <div className="row" style={{ marginBottom: 12 }}>
-                  <div className="chip-row" style={{ marginBottom: 0 }}>
-                    {["ALL", "EXAM", "ASSIGNMENT", "GENERAL"].map(f => (
-                      <button key={f} className={`chip ${schedFilter === f ? "active" : ""}`} onClick={() => setSchedFilter(f)}>
-                        {f === "ALL" ? "All" : f[0] + f.slice(1).toLowerCase()}
-                      </button>
-                    ))}
-                  </div>
-                  <button className="btn btn-sm" onClick={() => setShowAddForm(v => !v)}>
-                    {showAddForm ? "Close" : "+ Add"}
-                  </button>
-                </div>
-
-                {showAddForm && (
-                  <form className="card" onSubmit={e => handleAddSchedule(e)}>
-                    <h2>Add to Schedule</h2>
-                    <input className="input" placeholder="Title (e.g. OS Unit 3 CT / DSA Lab)" value={newItem.title} onChange={e => setNewItem({ ...newItem, title: e.target.value })} required />
-                    <div className="row">
-                      <select value={newItem.type} onChange={e => setNewItem({ ...newItem, type: e.target.value })}>
-                        <option value="ASSIGNMENT">Assignment</option>
-                        <option value="EXAM">Exam / CT</option>
-                        <option value="GENERAL">General</option>
-                      </select>
-                      <input className="input" type="date" value={newItem.dueDate} onChange={e => setNewItem({ ...newItem, dueDate: e.target.value })} />
-                    </div>
-                    <select value={newItem.subjectCode} onChange={e => setNewItem({ ...newItem, subjectCode: e.target.value })}>
-                      <option value="">Select Subject (Optional)</option>
-                      {uniqueCourses.map(([code, title]) => (
-                        <option key={code} value={code}>{code} — {title}</option>
-                      ))}
-                    </select>
-                    {newItem.type === "EXAM" && (
-                      <div className="exam-time-hint">
-                        {previewExamSlot
-                          ? `Exam time auto-set to subject slot: ${previewExamSlot.time}${previewExamSlot.roomNo ? ` (${previewExamSlot.roomNo})` : ""}`
-                          : "Subject not found on this Day Order — defaults to 9:00 AM"}
-                      </div>
-                    )}
-                    <textarea className="input" rows="2" placeholder="Notes (syllabus, room, etc.)" value={newItem.notes} onChange={e => setNewItem({ ...newItem, notes: e.target.value })} />
-                    <button className="btn">Save to Cloud Schedule</button>
-                  </form>
-                )}
-
-                <div className="card">
-                  <h2>Schedule ({filteredSchedule.length})</h2>
-                  {filteredSchedule.length === 0 ? (
-                    <p className="muted">No upcoming exams or assignments yet. Tap <strong>+ Add</strong> to track deadlines—they sync with your Android app automatically.</p>
-                  ) : (
-                    filteredSchedule.map(({ item, idx }) => {
-                      const dueStr = item.dueTimestampMillis ? new Date(item.dueTimestampMillis).toLocaleDateString() : "No due date";
-                      const badgeClass = item.type === "EXAM" ? "type-exam" : item.type === "GENERAL" ? "type-general" : "type-assignment";
-                      const examTime = formatExamTimeLabel(item);
-                      return (
-                        <div key={item.externalId || idx} className="class-item" style={{ opacity: item.isCompleted ? 0.55 : 1 }}>
-                          <div className="row" style={{ width: "100%" }}>
-                            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                              <span className={`room-tag ${badgeClass}`}>{item.type}</span>
-                              {examTime && <span className="slot-badge">{examTime}</span>}
-                            </div>
-                            <span className="muted" style={{ fontSize: 12 }}>{dueStr}</span>
-                          </div>
-                          <div style={{ fontWeight: 700, fontSize: 15, textDecoration: item.isCompleted ? "line-through" : "none" }}>
-                            {item.title}
-                          </div>
-                          <div className="muted" style={{ fontSize: 12 }}>
-                            {item.subjectCode}{item.notes ? ` • ${item.notes}` : ""}
-                          </div>
-                          <div className="row" style={{ width: "100%", marginTop: 4 }}>
-                            <button className="btn btn-secondary btn-sm" onClick={() => toggleComplete(idx)}>
-                              {item.isCompleted ? "Undo" : "Mark Done"}
-                            </button>
-                            <button className="btn btn-secondary btn-sm" onClick={() => deleteScheduleItem(idx)}>Delete</button>
-                          </div>
-                        </div>
-                      );
-                    })
-                  )}
-                </div>
-              </>
+            {tab === "proffeed" && (
+              <ProfFeedTab
+                todayIso={effectiveTodayIso}
+                scheduledItems={scheduledItems}
+                courseNameMap={courseNameMap}
+                onToggleComplete={toggleComplete}
+                onDeleteScheduleItem={deleteScheduleItem}
+              />
             )}
+
+            {tab === "idtracker" && <IdTrackerTab />}
           </>
         )}
+      </main>
 
-        <nav className="nav">
-          <button className={!showSettings && tab === "commute" ? "active" : ""} onClick={() => { setShowSettings(false); setTab("commute"); }}>
-            {Icons.train}<span>Trains</span>
-          </button>
-          <button className={!showSettings && tab === "timetable" ? "active" : ""} onClick={() => { setShowSettings(false); setTab("timetable"); }}>
-            {Icons.timetable}<span>Timetable</span>
-          </button>
-          <button className={!showSettings && tab === "calendar" ? "active" : ""} onClick={() => { setShowSettings(false); setTab("calendar"); }}>
-            {Icons.calendar}<span>Calendar</span>
-          </button>
-          <button className={!showSettings && tab === "schedule" ? "active" : ""} onClick={() => { setShowSettings(false); setTab("schedule"); }}>
-            {Icons.schedule}<span>Schedule</span>
-          </button>
-        </nav>
-      </div>
-    </>
+      {!showSettings && (
+        <FloatingPillNav
+          activeTab={tab}
+          onTabChange={nextTab => {
+            setShowSettings(false);
+            setTab(nextTab);
+          }}
+          profFeedUrgency={profFeedUrgency}
+        />
+      )}
+
+      {showHelpModal && <FaqHelpModal onClose={() => setShowHelpModal(false)} />}
+    </div>
   );
 }

@@ -16,8 +16,16 @@ async function req(path, options = {}) {
   });
   const text = await res.text();
   let data;
-  try { data = JSON.parse(text); } catch { data = { raw: text }; }
-  if (!res.ok) { const e = new Error(data.error || data.message || `HTTP ${res.status}`); e.status = res.status; throw e; }
+  try {
+    data = JSON.parse(text);
+  } catch {
+    data = { raw: text };
+  }
+  if (!res.ok) {
+    const e = new Error(data.error || data.message || `HTTP ${res.status}`);
+    e.status = res.status;
+    throw e;
+  }
   return data;
 }
 
@@ -30,6 +38,16 @@ export const api = {
       body: JSON.stringify({ deviceId: getDeviceId(), email, versionCode: 1, channel: "web_pwa" })
     }),
   getAnchor: () => req("/api/config/anchor"),
+  setAnchor: (adminKey, anchorDate, anchorDayOrder) =>
+    req("/api/config/anchor", {
+      method: "POST",
+      headers: { "x-admin-key": adminKey },
+      body: JSON.stringify({
+        anchorDate: anchorDate || null,
+        anchorDayOrder: anchorDayOrder === -1 ? null : anchorDayOrder
+      })
+    }),
+  getUserDetails: (token) => req("/api/user", { headers: { token } }),
   getTimetable: (token) => req("/api/timetable", { headers: { token } }),
   getAttendance: (token) => req("/api/attendance", { headers: { token } }),
   getMarks: (token) => req("/api/marks", { headers: { token } }),
@@ -37,5 +55,7 @@ export const api = {
   getUserData: (email) => req("/api/user-data", { headers: { "user-email": email } }),
   saveUserData: (email, payload) =>
     req("/api/user-data", { method: "PUT", headers: { "user-email": email }, body: JSON.stringify(payload) }),
-  getStats: (adminKey) => req("/api/config/stats", { headers: { "x-admin-key": adminKey } })
+  getStats: (adminKey) => req("/api/config/stats", { headers: { "x-admin-key": adminKey } }),
+  getLiveTrainDelay: (trainNo, stationCode) =>
+    req(`/api/train/live/${encodeURIComponent(trainNo)}?station=${encodeURIComponent(stationCode)}`)
 };
