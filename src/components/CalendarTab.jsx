@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTheme } from "../themes/ThemeContext";
 import { CarvedWoodCard, EtchedGoldText } from "./WoodTheme";
 import { Icons } from "./Icons";
 
@@ -27,6 +28,7 @@ export default function CalendarTab({
   onToggleComplete,
   onDeleteScheduleItem
 }) {
+  const { isDoomsday } = useTheme();
   const [showAddForm, setShowAddForm] = useState(false);
   const [newItem, setNewItem] = useState({
     title: "",
@@ -99,20 +101,12 @@ export default function CalendarTab({
         <div className="row-between" style={{ marginBottom: 10 }}>
           <button
             type="button"
+            className="cal-nav-btn"
             onClick={() =>
               setCalMonth(c =>
                 c.month === 0 ? { year: c.year - 1, month: 11 } : { ...c, month: c.month - 1 }
               )
             }
-            style={{
-              background: "rgba(199, 150, 69, 0.2)",
-              border: "1px solid var(--gold-primary)",
-              borderRadius: 8,
-              color: "var(--gold-highlight)",
-              padding: 5,
-              display: "inline-flex",
-              cursor: "pointer"
-            }}
             aria-label="Previous Month"
           >
             <span style={{ width: 18, height: 18, display: "inline-flex" }}>{Icons.chevronLeft}</span>
@@ -124,20 +118,12 @@ export default function CalendarTab({
 
           <button
             type="button"
+            className="cal-nav-btn"
             onClick={() =>
               setCalMonth(c =>
                 c.month === 11 ? { year: c.year + 1, month: 0 } : { ...c, month: c.month + 1 }
               )
             }
-            style={{
-              background: "rgba(199, 150, 69, 0.2)",
-              border: "1px solid var(--gold-primary)",
-              borderRadius: 8,
-              color: "var(--gold-highlight)",
-              padding: 5,
-              display: "inline-flex",
-              cursor: "pointer"
-            }}
             aria-label="Next Month"
           >
             <span style={{ width: 18, height: 18, display: "inline-flex" }}>{Icons.chevronRight}</span>
@@ -146,33 +132,12 @@ export default function CalendarTab({
 
         {/* Row 2: 2026-27 ODD Badge & Today Button */}
         <div className="row-between" style={{ marginBottom: 14 }}>
-          <span
-            style={{
-              fontSize: 11,
-              fontWeight: 700,
-              color: "rgba(245, 239, 230, 0.85)",
-              background: "rgba(255, 255, 255, 0.12)",
-              border: "1px solid rgba(255, 255, 255, 0.15)",
-              borderRadius: 10,
-              padding: "4px 9px"
-            }}
-          >
-            {plannerBadge}
-          </span>
+          <span className="cal-term-badge">{plannerBadge}</span>
 
           <button
             type="button"
+            className="cal-today-btn"
             onClick={handleTodayClick}
-            style={{
-              fontSize: 11,
-              fontWeight: 700,
-              color: "var(--gold-highlight)",
-              background: "rgba(199, 150, 69, 0.2)",
-              border: "1px solid var(--gold-primary)",
-              borderRadius: 10,
-              padding: "4px 10px",
-              cursor: "pointer"
-            }}
           >
             Today
           </button>
@@ -214,7 +179,7 @@ export default function CalendarTab({
               <button
                 key={iso}
                 type="button"
-                className={`cal-cell-btn ${!isCurrentMonth ? "outside" : ""} ${isToday ? "today" : ""} ${isSelected ? "selected" : ""}`}
+                className={`cal-cell-btn ${!isCurrentMonth ? "outside" : ""} ${isToday ? "today" : ""} ${isSelected ? "selected" : ""} ${hasExam ? "has-exam" : ""}`}
                 onClick={() => {
                   setSelectedIso(iso);
                   if (!isCurrentMonth) {
@@ -226,17 +191,37 @@ export default function CalendarTab({
                   }
                 }}
               >
-                <span style={{ fontSize: 13.5, fontWeight: isSelected || isToday ? 700 : 500 }}>
+                <span className="tabular-data" style={{ fontSize: 13.5, fontWeight: isSelected || isToday ? 700 : 500 }}>
                   {dayNum}
                 </span>
 
                 <span className={`cal-tag ${tagClass}`}>{tagText}</span>
 
                 <div className="cal-dots-row">
-                  {hasExam && <span className="cal-dot" style={{ background: "#ef4444" }} />}
-                  {hasAssign && <span className="cal-dot" style={{ background: "#f59e0b" }} />}
-                  {hasGeneral && <span className="cal-dot" style={{ background: "#4ade80" }} />}
-                  {hasEvent && <span className="cal-dot" style={{ background: "#f5efe6" }} />}
+                  {hasExam && (
+                    <span
+                      className={`cal-dot ${isDoomsday ? "exam-plasma-dot" : ""}`}
+                      style={{ background: isDoomsday ? "#F59E0B" : "#ef4444" }}
+                    />
+                  )}
+                  {hasAssign && (
+                    <span
+                      className="cal-dot"
+                      style={{ background: isDoomsday ? "#34D399" : "#f59e0b" }}
+                    />
+                  )}
+                  {hasGeneral && (
+                    <span
+                      className="cal-dot"
+                      style={{ background: isDoomsday ? "#CBD5E1" : "#4ade80" }}
+                    />
+                  )}
+                  {hasEvent && (
+                    <span
+                      className="cal-dot"
+                      style={{ background: isDoomsday ? "#6EE7B7" : "#f5efe6" }}
+                    />
+                  )}
                 </div>
               </button>
             );
@@ -249,7 +234,7 @@ export default function CalendarTab({
         <div className="row-between" style={{ marginBottom: 12 }}>
           <div>
             <EtchedGoldText size={17}>{selectedHeaderTitle}</EtchedGoldText>
-            <div style={{ fontSize: 12, color: "rgba(232, 196, 118, 0.85)", marginTop: 2 }}>
+            <div className="cal-selected-sub">
               {selectedInfo.dayOrder >= 1 && selectedInfo.dayOrder <= 5
                 ? `Day Order ${selectedInfo.dayOrder}`
                 : selectedInfo.event || (selectedInfo.dayOrder === 0 ? "Holiday" : "No Day Order")}
@@ -266,37 +251,13 @@ export default function CalendarTab({
         </div>
 
         {selectedInfo.event && (
-          <div
-            style={{
-              padding: "10px 12px",
-              borderRadius: 12,
-              background: "rgba(0, 0, 0, 0.36)",
-              border:
-                selectedInfo.dayOrder === 0
-                  ? "1px solid rgba(217, 119, 87, 0.45)"
-                  : "1px solid rgba(199, 150, 69, 0.4)",
-              marginBottom: 12,
-              fontSize: 13,
-              fontWeight: 500,
-              color: selectedInfo.dayOrder === 0 ? "#f2a488" : "var(--steam-smoke)"
-            }}
-          >
+          <div className={`cal-event-banner ${selectedInfo.dayOrder === 0 ? "holiday" : ""}`}>
             {selectedInfo.event}
           </div>
         )}
 
         {showAddForm && (
-          <form
-            onSubmit={handleSave}
-            style={{
-              marginBottom: 14,
-              paddingBottom: 12,
-              borderBottom: "1px solid rgba(199, 150, 69, 0.25)",
-              display: "flex",
-              flexDirection: "column",
-              gap: 8
-            }}
-          >
+          <form onSubmit={handleSave} className="cal-add-form">
             <input
               className="wood-input"
               placeholder="Title (e.g. DSA Assignment / OS CT-1)"
@@ -330,16 +291,7 @@ export default function CalendarTab({
             </div>
 
             {newItem.type === "EXAM" && (
-              <div
-                style={{
-                  fontSize: 12,
-                  color: "var(--gold-highlight)",
-                  background: "rgba(199, 150, 69, 0.14)",
-                  border: "1px solid rgba(199, 150, 69, 0.35)",
-                  borderRadius: 10,
-                  padding: "8px 10px"
-                }}
-              >
+              <div className="cal-exam-hint">
                 {previewExamSlot
                   ? `Exam time auto-set to subject slot: ${previewExamSlot.time}${previewExamSlot.roomNo ? ` (${previewExamSlot.roomNo})` : ""}`
                   : "Subject not found on this Day Order — defaults to 9:00 AM"}
@@ -361,7 +313,7 @@ export default function CalendarTab({
         )}
 
         {selectedTasks.length === 0 ? (
-          <div style={{ fontSize: 13, color: "#9e8b76", padding: "6px 0" }}>
+          <div className="cal-empty-msg">
             No CTs or assignments scheduled for this date.
           </div>
         ) : (
@@ -369,7 +321,17 @@ export default function CalendarTab({
             {selectedTasks.map(({ item, idx }) => {
               const isExam = item.type === "EXAM";
               const isGeneral = item.type === "GENERAL";
-              const accent = isExam ? "#ef4444" : isGeneral ? "#4ade80" : "#f59e0b";
+              const accent = isDoomsday
+                ? isExam
+                  ? "#F59E0B"
+                  : isGeneral
+                    ? "#CBD5E1"
+                    : "#34D399"
+                : isExam
+                  ? "#ef4444"
+                  : isGeneral
+                    ? "#4ade80"
+                    : "#f59e0b";
               const dueTime = item.dueTimestampMillis
                 ? new Date(Number(item.dueTimestampMillis)).toLocaleTimeString([], {
                     hour: "2-digit",
@@ -380,13 +342,8 @@ export default function CalendarTab({
               return (
                 <div
                   key={item.externalId || idx}
-                  style={{
-                    borderRadius: 12,
-                    background: "rgba(0, 0, 0, 0.34)",
-                    border: "1px solid rgba(255, 255, 255, 0.1)",
-                    padding: 12,
-                    opacity: item.isCompleted ? 0.6 : 1
-                  }}
+                  className="cal-task-item"
+                  style={{ opacity: item.isCompleted ? 0.6 : 1 }}
                 >
                   <div className="row-between" style={{ marginBottom: 8 }}>
                     <span
@@ -394,7 +351,8 @@ export default function CalendarTab({
                         fontSize: 10,
                         fontWeight: 700,
                         color: accent,
-                        background: `${accent}33`,
+                        background: `${accent}26`,
+                        border: isDoomsday ? `1px solid ${accent}55` : "none",
                         borderRadius: 6,
                         padding: "2px 7px"
                       }}
@@ -402,7 +360,7 @@ export default function CalendarTab({
                       {isExam ? "EXAM / CT" : isGeneral ? "GENERAL" : "ASSIGNMENT"}
                     </span>
                     {dueTime && (
-                      <span style={{ fontSize: 12, fontWeight: 700, color: "var(--gold-highlight)" }}>
+                      <span className="cal-task-time tabular-data">
                         {dueTime}
                       </span>
                     )}
@@ -415,21 +373,20 @@ export default function CalendarTab({
                         height: 36,
                         borderRadius: 4,
                         background: accent,
+                        boxShadow: isDoomsday ? `0 0 10px ${accent}88` : "none",
                         flexShrink: 0
                       }}
                     />
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div
+                        className="cal-task-title"
                         style={{
-                          fontSize: 14.5,
-                          fontWeight: 700,
-                          color: "var(--gold-highlight)",
                           textDecoration: item.isCompleted ? "line-through" : "none"
                         }}
                       >
                         {item.title}
                       </div>
-                      <div style={{ fontSize: 12, color: "rgba(245, 239, 230, 0.78)", marginTop: 2 }}>
+                      <div className="cal-task-sub">
                         {item.subjectCode}{item.notes ? ` • ${item.notes}` : ""}
                       </div>
                     </div>
@@ -439,7 +396,12 @@ export default function CalendarTab({
                       checked={Boolean(item.isCompleted)}
                       onChange={() => onToggleComplete(idx)}
                       aria-label="Mark completed"
-                      style={{ width: 17, height: 17, accentColor: "#c79645", cursor: "pointer" }}
+                      style={{
+                        width: 17,
+                        height: 17,
+                        accentColor: isDoomsday ? "#10B981" : "#c79645",
+                        cursor: "pointer"
+                      }}
                     />
                     <button
                       type="button"

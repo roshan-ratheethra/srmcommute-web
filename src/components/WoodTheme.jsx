@@ -1,7 +1,13 @@
+import { useCallback, useRef } from "react";
+import { motion } from "framer-motion";
 import { LATEST_APK_URL } from "../config";
+import { useTheme } from "../themes/ThemeContext";
 import { Icons } from "./Icons";
 
 export function WoodBackground() {
+  const { isDoomsday } = useTheme();
+  if (isDoomsday) return null;
+
   return (
     <div className="wood-bg-layer" aria-hidden="true">
       <div className="wood-bg-grain" />
@@ -58,14 +64,96 @@ export function WoodBackground() {
   );
 }
 
-export function CarvedWoodCard({ children, className = "", style = {} }) {
+export function CarvedWoodCard({ children, className = "", style = {}, disableTilt = false }) {
+  const { isDoomsday } = useTheme();
+  const cardRef = useRef(null);
+  const rafRef = useRef(0);
+
+  const handlePointerMove = useCallback(
+    e => {
+      if (!isDoomsday || disableTilt || e.pointerType !== "mouse") return;
+      const el = cardRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const px = (e.clientX - rect.left) / rect.width;
+      const py = (e.clientY - rect.top) / rect.height;
+      const rotY = (px - 0.5) * 7.5;
+      const rotX = -(py - 0.5) * 6.5;
+
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      rafRef.current = requestAnimationFrame(() => {
+        el.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
+        el.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
+        el.style.setProperty("--sheen-opacity", "1");
+        el.style.transform = `perspective(1000px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) translateZ(3px)`;
+      });
+    },
+    [isDoomsday, disableTilt]
+  );
+
+  const handlePointerLeave = useCallback(() => {
+    if (!isDoomsday || disableTilt) return;
+    const el = cardRef.current;
+    if (!el) return;
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    el.style.setProperty("--sheen-opacity", "0");
+    el.style.transform = "perspective(1000px) rotateX(0deg) rotateY(0deg) translateZ(0px)";
+  }, [isDoomsday, disableTilt]);
+
+  const handlePointerDown = useCallback(
+    e => {
+      if (!isDoomsday || disableTilt || e.pointerType === "mouse") return;
+      const el = cardRef.current;
+      if (!el) return;
+      el.style.transform = "perspective(1000px) scale(0.985) translateZ(-4px)";
+    },
+    [isDoomsday, disableTilt]
+  );
+
+  const handlePointerUp = useCallback(
+    e => {
+      if (!isDoomsday || disableTilt || e.pointerType === "mouse") return;
+      const el = cardRef.current;
+      if (!el) return;
+      el.style.transform = "perspective(1000px) scale(1) translateZ(0px)";
+    },
+    [isDoomsday, disableTilt]
+  );
+
+  if (!isDoomsday) {
+    return (
+      <div className={`carved-card ${className}`} style={style}>
+        <span className="wood-rivet tl" aria-hidden="true" />
+        <span className="wood-rivet tr" aria-hidden="true" />
+        <span className="wood-rivet bl" aria-hidden="true" />
+        <span className="wood-rivet br" aria-hidden="true" />
+        <div style={{ position: "relative", zIndex: 1 }}>{children}</div>
+      </div>
+    );
+  }
+
   return (
-    <div className={`carved-card ${className}`} style={style}>
-      <span className="wood-rivet tl" aria-hidden="true" />
-      <span className="wood-rivet tr" aria-hidden="true" />
-      <span className="wood-rivet bl" aria-hidden="true" />
-      <span className="wood-rivet br" aria-hidden="true" />
-      <div style={{ position: "relative", zIndex: 1 }}>{children}</div>
+    <div
+      ref={cardRef}
+      className={`carved-card doom-forged-card ${disableTilt ? "no-tilt" : ""} ${className}`}
+      style={disableTilt ? { ...style, transform: "none" } : style}
+      onPointerMove={disableTilt ? undefined : handlePointerMove}
+      onPointerLeave={disableTilt ? undefined : handlePointerLeave}
+      onPointerDown={disableTilt ? undefined : handlePointerDown}
+      onPointerUp={disableTilt ? undefined : handlePointerUp}
+      onPointerCancel={disableTilt ? undefined : handlePointerUp}
+    >
+      {/* Top 1px Silver-Emerald Bevel Highlight */}
+      <span className="doom-top-bevel" aria-hidden="true" />
+      {/* Cursor-Tracking Metallic Specular Light Sheen */}
+      {!disableTilt && <span className="doom-specular-sheen" aria-hidden="true" />}
+      {/* Etched Geometric Arcane Corner Brackets */}
+      <span className="doom-bracket tl" aria-hidden="true" />
+      <span className="doom-bracket tr" aria-hidden="true" />
+      <span className="doom-bracket bl" aria-hidden="true" />
+      <span className="doom-bracket br" aria-hidden="true" />
+      <div style={{ position: "relative", zIndex: 2 }}>{children}</div>
     </div>
   );
 }
@@ -103,7 +191,7 @@ export function WoodBrandHeader({
       ) : (
         <>
           <div className="wood-header-left">
-            <span style={{ width: 24, height: 24, color: "var(--gold-highlight)", display: "inline-flex" }}>
+            <span className="brand-subway-icon" style={{ width: 24, height: 24, color: "var(--gold-highlight)", display: "inline-flex" }}>
               {Icons.subway}
             </span>
             <EtchedGoldText size={18}>SRM COMMUTE</EtchedGoldText>
@@ -150,6 +238,7 @@ export function WoodBrandHeader({
 }
 
 export function AnalogClockFace({ hour = 8, minute = 43, size = 60 }) {
+  const { isDoomsday } = useTheme();
   const hourAngleDeg = ((hour % 12) + minute / 60) * 30 - 90;
   const minAngleDeg = minute * 6 - 90;
   const cx = 50;
@@ -157,6 +246,61 @@ export function AnalogClockFace({ hour = 8, minute = 43, size = 60 }) {
   const r = 42;
   const hourRad = (hourAngleDeg * Math.PI) / 180;
   const minRad = (minAngleDeg * Math.PI) / 180;
+
+  if (isDoomsday) {
+    return (
+      <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true" style={{ flexShrink: 0 }}>
+        <defs>
+          <linearGradient id="titaniumBezel" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#F8FAFC" />
+            <stop offset="48%" stopColor="#94A3B8" />
+            <stop offset="100%" stopColor="#334155" />
+          </linearGradient>
+          <radialGradient id="obsidianDial" cx="50%" cy="38%" r="60%">
+            <stop offset="0%" stopColor="#14231C" />
+            <stop offset="100%" stopColor="#050A08" />
+          </radialGradient>
+        </defs>
+        <circle cx={cx} cy={cy} r="48" fill="url(#titaniumBezel)" />
+        <circle cx={cx} cy={cy} r={r} fill="url(#obsidianDial)" stroke="#34D399" strokeOpacity="0.4" strokeWidth="1.2" />
+        {Array.from({ length: 12 }).map((_, i) => {
+          const a = ((i * 30 - 90) * Math.PI) / 180;
+          const major = i % 3 === 0;
+          return (
+            <line
+              key={i}
+              x1={cx + r * (major ? 0.68 : 0.74) * Math.cos(a)}
+              y1={cy + r * (major ? 0.68 : 0.74) * Math.sin(a)}
+              x2={cx + r * 0.88 * Math.cos(a)}
+              y2={cy + r * 0.88 * Math.sin(a)}
+              stroke={major ? "#E2ECE7" : "#64748B"}
+              strokeWidth={major ? "3" : "2"}
+              strokeLinecap="round"
+            />
+          );
+        })}
+        <line
+          x1={cx}
+          y1={cy}
+          x2={cx + r * 0.5 * Math.cos(hourRad)}
+          y2={cy + r * 0.5 * Math.sin(hourRad)}
+          stroke="#FFFFFF"
+          strokeWidth="4.4"
+          strokeLinecap="round"
+        />
+        <line
+          x1={cx}
+          y1={cy}
+          x2={cx + r * 0.73 * Math.cos(minRad)}
+          y2={cy + r * 0.73 * Math.sin(minRad)}
+          stroke="#CBD5E1"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+        <circle cx={cx} cy={cy} r="4.5" fill="#10B981" stroke="#F8FAFC" strokeWidth="1.5" />
+      </svg>
+    );
+  }
 
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true" style={{ flexShrink: 0 }}>
@@ -284,6 +428,7 @@ export function AppOnlyLockOverlay({
 }
 
 export function FloatingPillNav({ activeTab, onTabChange, profFeedUrgency = "NONE" }) {
+  const { isDoomsday } = useTheme();
   const tabs = [
     { id: "commute", label: "Commute", icon: Icons.subway },
     { id: "timetable", label: "Timetable", icon: Icons.timetable },
@@ -294,7 +439,7 @@ export function FloatingPillNav({ activeTab, onTabChange, profFeedUrgency = "NON
 
   return (
     <div className="floating-nav-wrap">
-      <nav className="floating-pill-nav" aria-label="Main navigation">
+      <nav className={`floating-pill-nav ${isDoomsday ? "doom-nav-dock" : ""}`} aria-label="Main navigation">
         {tabs.map(t => {
           const isActive = activeTab === t.id;
           const showDot = t.id === "proffeed" && profFeedUrgency !== "NONE";
@@ -305,7 +450,14 @@ export function FloatingPillNav({ activeTab, onTabChange, profFeedUrgency = "NON
               className={`nav-pill-btn ${isActive ? "active" : ""}`}
               onClick={() => onTabChange(t.id)}
             >
-              <span className="nav-icon-wrap">
+              {isDoomsday && isActive && (
+                <motion.span
+                  layoutId="doomsday-nav-capsule"
+                  className="doom-nav-energy-capsule"
+                  transition={{ type: "spring", stiffness: 420, damping: 30 }}
+                />
+              )}
+              <span className="nav-icon-wrap" style={{ position: "relative", zIndex: 2 }}>
                 <span className="nav-main-icon" style={{ width: 19, height: 19, display: "inline-flex" }}>
                   {t.icon}
                 </span>
@@ -319,7 +471,9 @@ export function FloatingPillNav({ activeTab, onTabChange, profFeedUrgency = "NON
                 )}
                 {showDot && <span className="nav-urgency-dot" />}
               </span>
-              <span className="nav-pill-label">{t.label}</span>
+              <span className="nav-pill-label" style={{ position: "relative", zIndex: 2 }}>
+                {t.label}
+              </span>
             </button>
           );
         })}
@@ -352,7 +506,7 @@ export function FaqHelpModal({ onClose }) {
     <div className="wood-modal-backdrop" onClick={onClose}>
       <div className="wood-modal-dialog" onClick={e => e.stopPropagation()}>
         <div className="row-between" style={{ marginBottom: 12 }}>
-          <EtchedGoldText size={18}>Help & Quick Guide</EtchedGoldText>
+          <EtchedGoldText size={18}>Help &amp; Quick Guide</EtchedGoldText>
           <button type="button" className="header-sq-btn" style={{ width: 32, height: 32 }} onClick={onClose} aria-label="Close">
             {Icons.close}
           </button>
@@ -360,21 +514,9 @@ export function FaqHelpModal({ onClose }) {
 
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {faqs.map((f, idx) => (
-            <div
-              key={idx}
-              style={{
-                padding: 12,
-                borderRadius: 12,
-                background: "rgba(0, 0, 0, 0.36)",
-                border: "1px solid rgba(255, 255, 255, 0.1)"
-              }}
-            >
-              <div style={{ fontSize: 13, fontWeight: 700, color: "var(--gold-highlight)", marginBottom: 4 }}>
-                {f.q}
-              </div>
-              <div style={{ fontSize: 12, lineHeight: 1.5, color: "rgba(245, 239, 230, 0.85)" }}>
-                {f.a}
-              </div>
+            <div key={idx} className="faq-item-box">
+              <div className="faq-item-q">{f.q}</div>
+              <div className="faq-item-a">{f.a}</div>
             </div>
           ))}
 

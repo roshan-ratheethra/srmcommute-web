@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState, useCallback } from "react";
-import { getSavedThemeId, saveThemeId } from "./themes/registry";
+import { useEffect, useMemo, useState, useCallback, useRef } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { api } from "./api";
 import CalendarTab from "./components/CalendarTab";
 import CommuteTab from "./components/CommuteTab";
@@ -17,11 +17,19 @@ import {
   WoodBrandHeader
 } from "./components/WoodTheme";
 import { LATEST_APK_URL, PRIVACY_POLICY_URL, isAdminUser } from "./config";
+import { useTheme } from "./themes/ThemeContext";
+import DoomsdayLoginStage from "./themes/DoomsdayLoginStage";
+import Doomsday3DScene from "./themes/Doomsday3DScene";
+import ArcaneSmokeTransition from "./themes/ArcaneSmokeTransition";
+import ArcaneClickBurst from "./themes/ArcaneClickBurst";
+import WebGLErrorBoundary from "./themes/WebGLErrorBoundary";
 
 const MONTHS = [
   "January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December"
 ];
+
+const TAB_ORDER = ["commute", "timetable", "calendar", "proffeed", "idtracker"];
 
 function extractToken(res) {
   return res?.token || res?.data?.token || res?.accessToken || res?.sessionCookies || res?.cookies || "";
@@ -176,6 +184,8 @@ function cleanTitle(str) {
 }
 
 export default function App() {
+  const { themeId, isDoomsday, triggerSmokeWipe } = useTheme();
+
   const [initialNow] = useState(() => new Date());
   const realTodayIso = toIsoDate(
     initialNow.getFullYear(),
@@ -183,12 +193,6 @@ export default function App() {
     initialNow.getDate()
   );
   const initialNowMin = initialNow.getHours() * 60 + initialNow.getMinutes();
-
-  const [themeId, setThemeId] = useState(() => getSavedThemeId());
-  useEffect(() => {
-    document.documentElement.dataset.theme = themeId;
-  }, [themeId]);
-  const handleSelectTheme = (nextId) => setThemeId(saveThemeId(nextId));
 
   const [email, setEmail] = useState(() => localStorage.getItem("srm_email") || "");
   const [token, setToken] = useState(() => localStorage.getItem("srm_token") || "");
@@ -201,6 +205,7 @@ export default function App() {
   const [showHelpModal, setShowHelpModal] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const prevTabRef = useRef("commute");
 
   const [settings, setSettings] = useState(() => {
     try {
@@ -530,6 +535,7 @@ export default function App() {
       setEmail(cleanEmail);
       setToken(tok);
       setPassword("");
+      if (isDoomsday) triggerSmokeWipe(1);
       await loadDashboard(cleanEmail, tok);
     } catch (err) {
       setError(err.message || "Login failed. Check your SRM Academia credentials.");
@@ -570,6 +576,7 @@ export default function App() {
       notes: formValues.notes.trim() || null,
       isCompleted: false
     };
+
     const next = [item, ...scheduledItems];
     setScheduledItems(next);
     localStorage.setItem("srm_schedule", JSON.stringify(next));
@@ -641,14 +648,57 @@ export default function App() {
     setDevOverrideDate("");
     setShowSettings(false);
     setTimetable([]);
+    if (isDoomsday) triggerSmokeWipe(-1);
+  }
+
+  function handleSwitchTab(nextTab) {
+    if (nextTab === tab && !showSettings) return;
+    const prevIdx = TAB_ORDER.indexOf(prevTabRef.current);
+    const nextIdx = TAB_ORDER.indexOf(nextTab);
+    const dir = nextIdx >= prevIdx ? 1 : -1;
+    prevTabRef.current = nextTab;
+    setShowSettings(false);
+    setTab(nextTab);
+    if (isDoomsday) triggerSmokeWipe(dir);
+  }
+
+  function handleToggleSettings(nextValue) {
+    const resolved = typeof nextValue === "boolean" ? nextValue : !showSettings;
+    if (resolved !== showSettings && isDoomsday) {
+      triggerSmokeWipe(resolved ? 1 : -1);
+    }
+    setShowSettings(resolved);
   }
 
   const displayName = studentName || deriveFallbackName(email);
 
-  // Login Screen (Dark Wood & Gold Parity)
+  // =========================================================================
+  // LOGIN SCREEN
+  // =========================================================================
   if (!token) {
+    if (isDoomsday) {
+      return (
+        <>
+          <DoomsdayLoginStage
+            loginInput={loginInput}
+            setLoginInput={setLoginInput}
+            password={password}
+            setPassword={setPassword}
+            error={error}
+            loading={loading}
+            onLogin={handleLogin}
+          />
+          <WebGLErrorBoundary>
+            <ArcaneSmokeTransition />
+          </WebGLErrorBoundary>
+          <ArcaneClickBurst />
+        </>
+      );
+    }
+
+    // Classic Wood Login Screen (Preserved 100%)
     return (
-      <div className="app-viewport">
+      <div className="app-viewport" data-theme="classic">
         <WoodBackground />
         <main
           className="app-shell"
@@ -709,7 +759,7 @@ export default function App() {
 
             <div
               style={{
-                marginTop: 16,
+                marginTop: 12,
                 paddingTop: 14,
                 borderTop: "1px solid rgba(199, 150, 69, 0.24)",
                 textAlign: "center"
@@ -751,128 +801,155 @@ export default function App() {
     );
   }
 
+  // =========================================================================
+  // POST-LOGIN SHELL
+  // =========================================================================
+  const viewKey = showSettings ? "settings" : tab;
+
+  const renderedView = showSettings ? (
+    <SettingsView
+      email={email}
+      studentName={displayName}
+      settings={settings}
+      onSaveSettings={saveSettings}
+      onLogout={logout}
+      anchor={anchor}
+      adminKey={adminKey}
+      setAdminKey={setAdminKey}
+      stats={stats}
+      statsErr={statsErr}
+      onFetchStats={fetchStats}
+      onSetAnchor={handleSetAnchor}
+    />
+  ) : (
+    <>
+      {tab === "commute" && (
+        <CommuteTab
+          studentName={displayName}
+          settings={settings}
+          firstClassMin={resolvedCommuteTarget.firstClassMin ?? 480}
+          hasResolvedClass={resolvedCommuteTarget.firstClassMin != null}
+          isTargetHoliday={resolvedCommuteTarget.isTargetHoliday}
+          holidayReason={resolvedCommuteTarget.holidayReason}
+          targetDayOrder={resolvedCommuteTarget.targetDayOrder}
+        />
+      )}
+
+      {tab === "timetable" && (
+        <TimetableTab
+          email={email}
+          timetable={timetable}
+          selectedDay={selectedDay}
+          activeDayOrder={resolvedCommuteTarget.targetDayOrder}
+          isTargetTomorrow={resolvedCommuteTarget.isTargetTomorrow}
+          onSelectDay={setSelectedDayOverride}
+          devOverrideDate={devOverrideDate}
+          onSetDevOverrideDate={handleSetDevOverrideDate}
+          onResetDevOverrideDate={handleResetDevOverrideDate}
+        />
+      )}
+
+      {tab === "calendar" && (
+        <CalendarTab
+          todayIso={effectiveTodayIso}
+          calMonth={calMonth}
+          setCalMonth={setCalMonth}
+          selectedIso={selectedIso}
+          setSelectedIso={setSelectedIso}
+          getDayInfo={getDayInfo}
+          scheduledByDate={scheduledByDate}
+          uniqueCourses={uniqueCourses}
+          resolveExamSlot={resolveExamSlot}
+          onSelectDayOrder={setSelectedDayOverride}
+          onCreateScheduledItem={createScheduledItem}
+          onToggleComplete={toggleComplete}
+          onDeleteScheduleItem={deleteScheduleItem}
+        />
+      )}
+
+      {tab === "proffeed" && (
+        <ProfFeedTab
+          todayIso={effectiveTodayIso}
+          scheduledItems={scheduledItems}
+          courseNameMap={courseNameMap}
+          onToggleComplete={toggleComplete}
+          onDeleteScheduleItem={deleteScheduleItem}
+        />
+      )}
+
+      {tab === "idtracker" && <IdTrackerTab />}
+    </>
+  );
+
   return (
-    <div className="app-viewport">
-      <WoodBackground />
+    <div className="app-viewport" data-theme={themeId}>
+      {isDoomsday ? (
+        <WebGLErrorBoundary fallback={<div className="doomsday-webgl-fallback-bg" aria-hidden="true" />}>
+          <Doomsday3DScene activeTab={showSettings ? "settings" : tab} />
+        </WebGLErrorBoundary>
+      ) : (
+        <WoodBackground />
+      )}
+
       <main className="app-shell">
         <WoodBrandHeader
           title={showSettings ? "SETTINGS" : "SRM COMMUTE"}
           showBackButton={showSettings}
-          onBackClick={() => setShowSettings(false)}
+          onBackClick={() => handleToggleSettings(false)}
           onRefreshClick={() => loadDashboard(email, token)}
           onInfoClick={() => setShowHelpModal(true)}
-          onSettingsClick={() => setShowSettings(s => !s)}
+          onSettingsClick={() => handleToggleSettings()}
           isLoading={loading}
           settingsActive={showSettings}
         />
 
         {error && (
           <div style={{ padding: "0 16px 8px" }}>
-            <div
-              style={{
-                padding: "8px 12px",
-                borderRadius: 10,
-                background: "rgba(239, 68, 68, 0.16)",
-                border: "1px solid rgba(239, 68, 68, 0.45)",
-                color: "#fca5a5",
-                fontSize: 12.5
-              }}
-            >
-              {error}
-            </div>
+            <div className="app-error-banner">{error}</div>
           </div>
         )}
 
-        {showSettings ? (
-          <SettingsView
-            email={email}
-            themeId={themeId}
-            onSelectTheme={handleSelectTheme}
-            studentName={displayName}
-            settings={settings}
-            onSaveSettings={saveSettings}
-            onLogout={logout}
-            anchor={anchor}
-            adminKey={adminKey}
-            setAdminKey={setAdminKey}
-            stats={stats}
-            statsErr={statsErr}
-            onFetchStats={fetchStats}
-            onSetAnchor={handleSetAnchor}
-          />
+        {isDoomsday ? (
+          <div className="doomsday-z-stage">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={viewKey}
+                initial={{ opacity: 0, scale: 0.94, y: 16, rotateX: -5 }}
+                animate={{ opacity: 1, scale: 1, y: 0, rotateX: 0 }}
+                exit={{ opacity: 0, scale: 0.92, y: -10, rotateX: 6 }}
+                transition={{
+                  type: "spring",
+                  stiffness: 260,
+                  damping: 26,
+                  mass: 0.85
+                }}
+                style={{ transformOrigin: "50% 18%" }}
+              >
+                {renderedView}
+              </motion.div>
+            </AnimatePresence>
+          </div>
         ) : (
-          <>
-            {tab === "commute" && (
-              <CommuteTab
-                studentName={displayName}
-                settings={settings}
-                firstClassMin={resolvedCommuteTarget.firstClassMin ?? 480}
-                hasResolvedClass={resolvedCommuteTarget.firstClassMin != null}
-                isTargetHoliday={resolvedCommuteTarget.isTargetHoliday}
-                holidayReason={resolvedCommuteTarget.holidayReason}
-                targetDayOrder={resolvedCommuteTarget.targetDayOrder}
-              />
-            )}
-
-            {tab === "timetable" && (
-              <TimetableTab
-                email={email}
-                timetable={timetable}
-                selectedDay={selectedDay}
-                activeDayOrder={resolvedCommuteTarget.targetDayOrder}
-                isTargetTomorrow={resolvedCommuteTarget.isTargetTomorrow}
-                onSelectDay={setSelectedDayOverride}
-                devOverrideDate={devOverrideDate}
-                onSetDevOverrideDate={handleSetDevOverrideDate}
-                onResetDevOverrideDate={handleResetDevOverrideDate}
-              />
-            )}
-
-            {tab === "calendar" && (
-              <CalendarTab
-                todayIso={effectiveTodayIso}
-                calMonth={calMonth}
-                setCalMonth={setCalMonth}
-                selectedIso={selectedIso}
-                setSelectedIso={setSelectedIso}
-                getDayInfo={getDayInfo}
-                scheduledByDate={scheduledByDate}
-                uniqueCourses={uniqueCourses}
-                resolveExamSlot={resolveExamSlot}
-                onSelectDayOrder={setSelectedDayOverride}
-                onCreateScheduledItem={createScheduledItem}
-                onToggleComplete={toggleComplete}
-                onDeleteScheduleItem={deleteScheduleItem}
-              />
-            )}
-
-            {tab === "proffeed" && (
-              <ProfFeedTab
-                todayIso={effectiveTodayIso}
-                scheduledItems={scheduledItems}
-                courseNameMap={courseNameMap}
-                onToggleComplete={toggleComplete}
-                onDeleteScheduleItem={deleteScheduleItem}
-              />
-            )}
-
-            {tab === "idtracker" && <IdTrackerTab />}
-          </>
+          renderedView
         )}
       </main>
 
       {!showSettings && (
         <FloatingPillNav
           activeTab={tab}
-          onTabChange={nextTab => {
-            setShowSettings(false);
-            setTab(nextTab);
-          }}
+          onTabChange={handleSwitchTab}
           profFeedUrgency={profFeedUrgency}
         />
       )}
 
       {showHelpModal && <FaqHelpModal onClose={() => setShowHelpModal(false)} />}
+
+      {isDoomsday && (
+        <WebGLErrorBoundary>
+          <ArcaneSmokeTransition />
+        </WebGLErrorBoundary>
+      )}
+      {isDoomsday && <ArcaneClickBurst />}
     </div>
   );
 }

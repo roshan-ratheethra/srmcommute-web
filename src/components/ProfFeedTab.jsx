@@ -1,6 +1,8 @@
 import { useState } from "react";
+import { motion } from "framer-motion";
 import { LATEST_APK_URL } from "../config";
-import { CarvedWoodCard } from "./WoodTheme";
+import { useTheme } from "../themes/ThemeContext";
+import { CarvedWoodCard, EtchedGoldText } from "./WoodTheme";
 import { Icons } from "./Icons";
 
 function formatDueBadge(item, todayIso) {
@@ -27,6 +29,7 @@ export default function ProfFeedTab({
   onToggleComplete,
   onDeleteScheduleItem
 }) {
+  const { isDoomsday } = useTheme();
   const [segment, setSegment] = useState("EXAM");
 
   const exams = scheduledItems
@@ -60,37 +63,47 @@ export default function ProfFeedTab({
 
   return (
     <div className="page-stack">
-      {/* Segmented Exams / Assignments / General Pill Bar */}
+      {isDoomsday && (
+        <div className="row-between" style={{ padding: "2px 4px" }}>
+          <EtchedGoldText size={16}>Latverian Intel Feed</EtchedGoldText>
+          <span className="tt-section-meta tabular-data">
+            {scheduledItems.length} RECORDS
+          </span>
+        </div>
+      )}
+
+      {/* Segmented Exams / Assignments / General Pill Bar with Sliding Active Indicator in Doomsday */}
       <div className="segmented-bar" role="tablist" aria-label="Prof Feed Categories">
-        {tabs.map(t => (
-          <button
-            key={t.key}
-            type="button"
-            role="tab"
-            aria-selected={segment === t.key}
-            className={`segment-btn ${segment === t.key ? "active" : ""}`}
-            onClick={() => setSegment(t.key)}
-          >
-            <span>{t.label}</span>
-            <span className="segment-count">{t.count}</span>
-          </button>
-        ))}
+        {tabs.map(t => {
+          const isActive = segment === t.key;
+          return (
+            <button
+              key={t.key}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              className={`segment-btn ${isActive ? "active" : ""}`}
+              onClick={() => setSegment(t.key)}
+            >
+              {isDoomsday && isActive && (
+                <motion.span
+                  layoutId="doomsday-feed-segment"
+                  className="doom-segment-slider"
+                  transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                />
+              )}
+              <span style={{ position: "relative", zIndex: 2 }}>{t.label}</span>
+              <span className="segment-count tabular-data" style={{ position: "relative", zIndex: 2 }}>
+                {t.count}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Subtle WhatsApp Android-only Banner */}
-      <div
-        style={{
-          borderRadius: 14,
-          background: "rgba(36, 22, 12, 0.85)",
-          border: "1px solid rgba(199, 150, 69, 0.4)",
-          padding: "10px 12px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 10
-        }}
-      >
-        <div style={{ fontSize: 12, lineHeight: 1.4, color: "rgba(245, 239, 230, 0.82)" }}>
+      <div className="proffeed-apk-banner">
+        <div className="proffeed-apk-text">
           Automatic WhatsApp professor alerts require the Android APK. Items added on Android or Calendar sync here.
         </div>
         <a
@@ -109,10 +122,8 @@ export default function ProfFeedTab({
       {activeList.length === 0 ? (
         <CarvedWoodCard>
           <div style={{ textAlign: "center", padding: "24px 8px" }}>
-            <div style={{ fontSize: 14, fontWeight: 600, color: "rgba(245, 239, 230, 0.78)" }}>
-              {emptyMessage}
-            </div>
-            <div style={{ fontSize: 12, color: "rgba(245, 239, 230, 0.56)", marginTop: 6 }}>
+            <div className="proffeed-empty-title">{emptyMessage}</div>
+            <div className="muted-text" style={{ marginTop: 6 }}>
               Get the Android app to capture professor WhatsApp announcements automatically, or add items from the Calendar tab.
             </div>
           </div>
@@ -123,36 +134,29 @@ export default function ProfFeedTab({
           const heading = subjectName || item.title;
           const body = item.notes ? item.notes : item.title;
           const badge = formatDueBadge(item, todayIso);
+          const stripKind =
+            badge.kind === "red"
+              ? "red"
+              : item.type === "EXAM"
+                ? "amber"
+                : "emerald";
 
           return (
             <CarvedWoodCard
               key={item.externalId || idx}
+              className={isDoomsday ? "doom-intel-card" : ""}
               style={{ opacity: item.isCompleted ? 0.72 : 1 }}
             >
-              <div style={{ fontSize: 16, fontWeight: 700, color: "var(--gold-highlight)", marginBottom: 6 }}>
-                {heading}
-              </div>
+              {isDoomsday && (
+                <span className={`doom-intel-energy-strip ${stripKind}`} aria-hidden="true" />
+              )}
 
-              <div style={{ fontSize: 13.5, lineHeight: 1.45, color: "#ffffff", marginBottom: 12 }}>
-                {body}
-              </div>
+              <div className="proffeed-card-heading">{heading}</div>
+
+              <div className="proffeed-card-body">{body}</div>
 
               <div className="row-between">
-                <span
-                  style={{
-                    fontSize: 12,
-                    fontWeight: 700,
-                    padding: "4px 9px",
-                    borderRadius: 8,
-                    color: badge.kind === "red" ? "#fca5a5" : "var(--gold-highlight)",
-                    background:
-                      badge.kind === "red" ? "rgba(239, 68, 68, 0.2)" : "rgba(199, 150, 69, 0.2)",
-                    border:
-                      badge.kind === "red"
-                        ? "1px solid rgba(239, 68, 68, 0.5)"
-                        : "1px solid var(--gold-primary)"
-                  }}
-                >
+                <span className={`proffeed-due-badge ${badge.kind === "red" ? "red" : "normal"} tabular-data`}>
                   {badge.text}
                 </span>
 
@@ -163,7 +167,12 @@ export default function ProfFeedTab({
                       checked={Boolean(item.isCompleted)}
                       onChange={() => onToggleComplete(idx)}
                       aria-label="Mark submitted"
-                      style={{ width: 17, height: 17, accentColor: "#c79645", cursor: "pointer" }}
+                      style={{
+                        width: 17,
+                        height: 17,
+                        accentColor: isDoomsday ? "#10B981" : "#c79645",
+                        cursor: "pointer"
+                      }}
                     />
                   )}
                   <button

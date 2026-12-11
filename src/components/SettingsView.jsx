@@ -1,13 +1,12 @@
 import { useState } from "react";
 import { LATEST_APK_URL, PRIVACY_POLICY_URL, isAdminUser } from "../config";
 import { STATIONS } from "../data/trains";
+import { useTheme } from "../themes/ThemeContext";
 import { CarvedWoodCard, EtchedGoldText } from "./WoodTheme";
 import { Icons } from "./Icons";
 
 export default function SettingsView({
   email,
-  themeId = "doomsday",
-  onSelectTheme,
   studentName,
   settings,
   onSaveSettings,
@@ -20,6 +19,7 @@ export default function SettingsView({
   onFetchStats,
   onSetAnchor
 }) {
+  const { isDoomsday, setThemeId } = useTheme();
   const isAdmin = isAdminUser(email);
   const [stationCode, setStationCode] = useState(settings.boardingStation || "MKK");
   const [walkBuffer, setWalkBuffer] = useState(String(settings.walkBufferMins ?? 20));
@@ -76,53 +76,56 @@ export default function SettingsView({
           <button
             type="button"
             onClick={onLogout}
-            style={{
-              background: "#5c1d1d",
-              border: "1px solid var(--gold-primary)",
-              color: "var(--gold-highlight)",
-              borderRadius: 10,
-              padding: "8px 14px",
-              fontSize: 12,
-              fontWeight: 700,
-              cursor: "pointer",
-              flexShrink: 0
-            }}
+            className="settings-logout-btn"
           >
             Log Out
           </button>
         </div>
       </CarvedWoodCard>
 
-      {/* B. Commute Settings */}
+      {/* B. Theme Switcher (Doomsday 3D vs Classic Wood — stored in localStorage "srm_theme") */}
       <CarvedWoodCard>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-          <div>
-            <div style={{ fontFamily: "Cinzel, serif", fontSize: 15, fontWeight: 800, color: "var(--gold-highlight)", letterSpacing: "0.04em" }}>
-              DOOMSDAY THEME
-            </div>
-            <div style={{ fontSize: 12, color: "var(--muted-cream)", marginTop: 4 }}>
-              {themeId === "doomsday" ? "Emerald arcane mode enabled" : "Using Classic Wood & Gold"}
+        <div className="row-between" style={{ gap: 12 }}>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <EtchedGoldText size={16}>Doomsday Theme</EtchedGoldText>
+            <div className="muted-text" style={{ marginTop: 3, lineHeight: 1.4 }}>
+              {isDoomsday
+                ? "Forged Titanium & Arcane Emerald 3D WebGL experience active."
+                : "Classic Mahogany Wood & Brass theme active."}
             </div>
           </div>
+
           <button
             type="button"
-            onClick={() => onSelectTheme && onSelectTheme(themeId === "doomsday" ? "classic" : "doomsday")}
-            style={{
-              padding: "8px 14px",
-              borderRadius: 10,
-              border: "1px solid var(--gold-primary)",
-              background: themeId === "doomsday" ? "var(--gold-primary)" : "transparent",
-              color: themeId === "doomsday" ? "var(--btn-dark-text)" : "var(--gold-highlight)",
-              fontWeight: 700,
-              fontSize: 13,
-              cursor: "pointer"
-            }}
+            role="switch"
+            aria-checked={isDoomsday}
+            aria-label="Toggle Doomsday Theme"
+            className={`wood-switch theme-toggle-switch ${isDoomsday ? "on" : ""}`}
+            onClick={() => setThemeId(isDoomsday ? "classic" : "doomsday")}
           >
-            {themeId === "doomsday" ? "Disable" : "Enable"}
+            <span className="wood-switch-thumb" />
+          </button>
+        </div>
+
+        <div className="theme-mode-pills">
+          <button
+            type="button"
+            className={`theme-choice-btn ${isDoomsday ? "active" : ""}`}
+            onClick={() => setThemeId("doomsday")}
+          >
+            Doomsday 3D
+          </button>
+          <button
+            type="button"
+            className={`theme-choice-btn ${!isDoomsday ? "active" : ""}`}
+            onClick={() => setThemeId("classic")}
+          >
+            Classic Wood
           </button>
         </div>
       </CarvedWoodCard>
 
+      {/* C. Commute Settings */}
       <CarvedWoodCard>
         <div className="row-start" style={{ marginBottom: 12 }}>
           <span style={{ width: 20, height: 20, color: "var(--gold-highlight)", display: "inline-flex" }}>
@@ -142,7 +145,7 @@ export default function SettingsView({
               onChange={e => setStationCode(e.target.value)}
             >
               {STATIONS.map(s => (
-                <option key={s.code} value={s.code} style={{ background: "#1e1109", color: "#f5efe6" }}>
+                <option key={s.code} value={s.code}>
                   {s.name} ({s.code}) — {s.minutesToPoti}m to POTI
                 </option>
               ))}
@@ -155,7 +158,7 @@ export default function SettingsView({
                 Walk + Buffer (m)
               </label>
               <input
-                className="wood-input"
+                className="wood-input tabular-data"
                 type="number"
                 min="0"
                 max="180"
@@ -169,7 +172,7 @@ export default function SettingsView({
                 Morning Prep (m)
               </label>
               <input
-                className="wood-input"
+                className="wood-input tabular-data"
                 type="number"
                 min="0"
                 max="240"
@@ -189,7 +192,7 @@ export default function SettingsView({
         </form>
       </CarvedWoodCard>
 
-      {/* C. Get the Android App */}
+      {/* D. Get the Android App */}
       <CarvedWoodCard>
         <div className="row-start" style={{ marginBottom: 8 }}>
           <span style={{ width: 18, height: 18, color: "var(--gold-highlight)", display: "inline-flex" }}>
@@ -212,7 +215,7 @@ export default function SettingsView({
         </a>
       </CarvedWoodCard>
 
-      {/* D. Admin Controls (Hidden for everyone except rr1953@srmist.edu.in) */}
+      {/* E. Admin Controls (Hidden for everyone except rr1953@srmist.edu.in) */}
       {isAdmin && (
         <CarvedWoodCard>
           <div className="row-between" style={{ marginBottom: 10 }}>
@@ -244,27 +247,31 @@ export default function SettingsView({
             <div style={{ marginBottom: 14 }}>
               <div className="stats-strip">
                 <div>
-                  <EtchedGoldText size={16}>{stats.totalUsers ?? "—"}</EtchedGoldText>
-                  <div style={{ fontSize: 11, color: "#9e8b76", marginTop: 2 }}>Installs</div>
+                  <EtchedGoldText size={16} className="tabular-data">
+                    {stats.totalUsers ?? "—"}
+                  </EtchedGoldText>
+                  <div className="stats-strip-label">Installs</div>
                 </div>
                 <div>
-                  <span style={{ fontSize: 16, fontWeight: 700, color: "#4ade80" }}>
+                  <span className="tabular-data" style={{ fontSize: 16, fontWeight: 700, color: "#4ade80" }}>
                     {stats.dailyActive ?? "—"}
                   </span>
-                  <div style={{ fontSize: 11, color: "#9e8b76", marginTop: 2 }}>24h Active</div>
+                  <div className="stats-strip-label">24h Active</div>
                 </div>
                 <div>
-                  <EtchedGoldText size={16}>{stats.weeklyActive ?? "—"}</EtchedGoldText>
-                  <div style={{ fontSize: 11, color: "#9e8b76", marginTop: 2 }}>7d Active</div>
+                  <EtchedGoldText size={16} className="tabular-data">
+                    {stats.weeklyActive ?? "—"}
+                  </EtchedGoldText>
+                  <div className="stats-strip-label">7d Active</div>
                 </div>
               </div>
-              <div className="muted-text" style={{ textAlign: "center", marginTop: 6 }}>
+              <div className="muted-text tabular-data" style={{ textAlign: "center", marginTop: 6 }}>
                 Web: {stats.webUsers ?? 0} • Android APK: {stats.apkUsers ?? 0}
               </div>
             </div>
           )}
 
-          <div style={{ borderTop: "1px solid rgba(199, 150, 69, 0.22)", paddingTop: 12 }}>
+          <div className="settings-admin-divider">
             <EtchedGoldText size={14}>Global Day Order Anchor</EtchedGoldText>
             <div className="muted-text" style={{ marginTop: 3, marginBottom: 8 }}>
               {anchor?.anchorDate && anchor?.anchorDayOrder
@@ -284,16 +291,14 @@ export default function SettingsView({
                 onChange={e => setAnchorDO(e.target.value)}
               >
                 {[1, 2, 3, 4, 5].map(d => (
-                  <option key={d} value={d} style={{ background: "#1e1109" }}>
+                  <option key={d} value={d}>
                     Day Order {d}
                   </option>
                 ))}
-                <option value="0" style={{ background: "#1e1109" }}>
-                  Holiday (0)
-                </option>
+                <option value="0">Holiday (0)</option>
               </select>
             </div>
-            {anchorMsg && <div style={{ fontSize: 12, color: "var(--gold-highlight)", marginBottom: 8 }}>{anchorMsg}</div>}
+            {anchorMsg && <div className="settings-anchor-msg">{anchorMsg}</div>}
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
               <button type="button" className="wood-btn-gold wood-btn-sm" onClick={() => handleAdminAnchor(false)}>
                 Set Anchor
@@ -306,22 +311,15 @@ export default function SettingsView({
         </CarvedWoodCard>
       )}
 
-      {/* E. Footer / About & Privacy Policy */}
+      {/* F. Footer / About & Privacy Policy */}
       <CarvedWoodCard>
         <div className="row-between" style={{ marginBottom: 8 }}>
-          <span style={{ fontSize: 12, fontWeight: 600, color: "rgba(245, 239, 230, 0.8)" }}>
-            SRMCommute Web (KTR)
-          </span>
+          <span className="settings-footer-title">SRMCommute Web (KTR)</span>
           <a
             href={PRIVACY_POLICY_URL}
             target="_blank"
             rel="noopener noreferrer"
-            style={{
-              fontSize: 12,
-              fontWeight: 700,
-              color: "var(--gold-highlight)",
-              textDecoration: "none"
-            }}
+            className="settings-privacy-link"
           >
             Privacy Policy
           </a>
@@ -329,19 +327,8 @@ export default function SettingsView({
 
         <button
           type="button"
+          className="settings-disclaimer-btn"
           onClick={() => setShowDisclaimer(v => !v)}
-          style={{
-            width: "100%",
-            background: "transparent",
-            border: "none",
-            padding: 0,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            color: "rgba(232, 196, 118, 0.72)",
-            fontSize: 11.5,
-            cursor: "pointer"
-          }}
         >
           <span>Disclaimer &amp; Legal Notice</span>
           <span style={{ width: 14, height: 14, display: "inline-flex" }}>
@@ -350,7 +337,7 @@ export default function SettingsView({
         </button>
 
         {showDisclaimer && (
-          <div style={{ marginTop: 6, fontSize: 11, lineHeight: 1.45, color: "rgba(245, 239, 230, 0.75)" }}>
+          <div className="settings-disclaimer-body">
             SRMCommute is an independent, student-built companion app for SRM IST KTR commuters. Not officially affiliated with SRM IST, Southern Railway, CRIS, or RailOne.
           </div>
         )}

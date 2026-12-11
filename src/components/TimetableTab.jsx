@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { isAdminUser } from "../config";
 import { formatHHMM } from "../data/trains";
+import { useTheme } from "../themes/ThemeContext";
 import { CarvedWoodCard, EtchedGoldText } from "./WoodTheme";
 import { Icons } from "./Icons";
 
@@ -39,6 +40,7 @@ export default function TimetableTab({
   onSetDevOverrideDate,
   onResetDevOverrideDate
 }) {
+  const { isDoomsday } = useTheme();
   const isAdmin = isAdminUser(email);
   const [showDevModal, setShowDevModal] = useState(false);
   const [nowMin] = useState(() => {
@@ -93,35 +95,13 @@ export default function TimetableTab({
     <div className="page-stack">
       {/* Admin-Only Dev Date Switcher Bar */}
       {isAdmin && (
-        <div
-          style={{
-            borderRadius: 14,
-            background: "rgba(26, 13, 7, 0.88)",
-            border: "1px solid rgba(199, 150, 69, 0.55)",
-            padding: "10px 14px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 8
-          }}
-        >
+        <div className="dev-date-bar">
           <div className="row-start" style={{ gap: 7, minWidth: 0 }}>
             <span style={{ width: 16, height: 16, color: "var(--gold-highlight)", display: "inline-flex" }}>
               {Icons.clock}
             </span>
-            <span style={{ fontSize: 12, color: "var(--muted-gold)" }}>Dev Date:</span>
-            <span
-              style={{
-                fontSize: 13,
-                fontWeight: 700,
-                color: "var(--gold-highlight)",
-                whiteSpace: "nowrap",
-                overflow: "hidden",
-                textOverflow: "ellipsis"
-              }}
-            >
-              {formattedDevDate}
-            </span>
+            <span className="dev-date-label">Dev Date:</span>
+            <span className="dev-date-val">{formattedDevDate}</span>
           </div>
 
           <div className="row-start" style={{ gap: 6 }}>
@@ -129,16 +109,7 @@ export default function TimetableTab({
               <button
                 type="button"
                 onClick={onResetDevOverrideDate}
-                style={{
-                  background: "rgba(255, 255, 255, 0.1)",
-                  border: "1px solid rgba(255, 255, 255, 0.2)",
-                  color: "var(--steam-smoke)",
-                  borderRadius: 8,
-                  padding: "4px 8px",
-                  fontSize: 11,
-                  fontWeight: 600,
-                  cursor: "pointer"
-                }}
+                className="dev-reset-btn"
               >
                 Reset
               </button>
@@ -146,16 +117,7 @@ export default function TimetableTab({
             <button
               type="button"
               onClick={() => setShowDevModal(true)}
-              style={{
-                background: "var(--gold-primary)",
-                border: "none",
-                color: "#062117",
-                borderRadius: 9,
-                padding: "5px 11px",
-                fontSize: 12,
-                fontWeight: 700,
-                cursor: "pointer"
-              }}
+              className="dev-switch-btn"
             >
               Switch
             </button>
@@ -163,45 +125,23 @@ export default function TimetableTab({
         </div>
       )}
 
-      {/* 1. Day X Schedule Summary Card */}
-      <CarvedWoodCard>
+      {/* 1. Day X Schedule Summary Card (Forged Titanium Crest with Diagonal Sheen in Doomsday) */}
+      <CarvedWoodCard className={isDoomsday ? "doom-day-crest-card" : ""}>
+        {isDoomsday && <span className="doom-crest-sheen" aria-hidden="true" />}
         <div className="row-between" style={{ marginBottom: 14 }}>
           <div className="row-start" style={{ gap: 10 }}>
-            <div
-              style={{
-                width: 36,
-                height: 36,
-                borderRadius: 10,
-                background: "var(--gold-primary)",
-                color: "#062117",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                flexShrink: 0
-              }}
-            >
+            <div className="tt-crest-icon">
               <span style={{ width: 20, height: 20, display: "inline-flex" }}>{Icons.calendar}</span>
             </div>
             <div>
               <EtchedGoldText size={17}>Day {selectedDay} Schedule</EtchedGoldText>
-              <div style={{ fontSize: 12, color: "rgba(245, 239, 230, 0.72)", marginTop: 1 }}>
+              <div className="tt-crest-sub">
                 {selectedDay === effectiveActiveDO ? "Your active campus day" : `Previewing Day Order ${selectedDay}`}
               </div>
             </div>
           </div>
 
-          <span
-            style={{
-              fontSize: 11,
-              fontWeight: 700,
-              color: "var(--gold-highlight)",
-              background: "rgba(199, 150, 69, 0.2)",
-              border: "1px solid var(--gold-primary)",
-              borderRadius: 10,
-              padding: "5px 9px",
-              whiteSpace: "nowrap"
-            }}
-          >
+          <span className="tt-target-tag">
             {isTargetTomorrow ? "TOMORROW" : "TODAY"}
           </span>
         </div>
@@ -209,16 +149,16 @@ export default function TimetableTab({
         {/* 3-Column Recessed Stats Strip */}
         <div className="stats-strip" style={{ marginBottom: 14 }}>
           <div>
-            <EtchedGoldText size={16}>{dayClasses.length}</EtchedGoldText>
-            <div style={{ fontSize: 11, color: "#9e8b76", marginTop: 2 }}>Classes</div>
+            <EtchedGoldText size={16} className="tabular-data">{dayClasses.length}</EtchedGoldText>
+            <div className="stats-strip-label">Classes</div>
           </div>
           <div>
-            <EtchedGoldText size={16}>{startsStr}</EtchedGoldText>
-            <div style={{ fontSize: 11, color: "#9e8b76", marginTop: 2 }}>Starts</div>
+            <EtchedGoldText size={16} className="tabular-data">{startsStr}</EtchedGoldText>
+            <div className="stats-strip-label">Starts</div>
           </div>
           <div>
-            <EtchedGoldText size={16}>{finishesStr}</EtchedGoldText>
-            <div style={{ fontSize: 11, color: "#9e8b76", marginTop: 2 }}>Finishes</div>
+            <EtchedGoldText size={16} className="tabular-data">{finishesStr}</EtchedGoldText>
+            <div className="stats-strip-label">Finishes</div>
           </div>
         </div>
 
@@ -249,7 +189,7 @@ export default function TimetableTab({
           </span>
           <EtchedGoldText size={16}>Class timeline</EtchedGoldText>
         </div>
-        <span style={{ fontSize: 11, fontWeight: 700, color: "rgba(245, 239, 230, 0.58)" }}>
+        <span className="tt-section-meta tabular-data">
           DAY {selectedDay} • {dayClasses.length} CLASSES
         </span>
       </div>
@@ -257,13 +197,15 @@ export default function TimetableTab({
       {/* 3. Class Timeline Cards */}
       {dayClasses.length === 0 ? (
         <CarvedWoodCard>
-          <div style={{ fontSize: 13.5, color: "rgba(245, 239, 230, 0.65)" }}>
+          <div className="muted-text" style={{ fontSize: 13.5 }}>
             No classes scheduled for Day Order {selectedDay}.
           </div>
         </CarvedWoodCard>
       ) : (
         dayClasses.map((slot, idx) => {
           const isNext = idx === nextUpcomingIdx;
+          const isActiveNow =
+            isNext && !isTargetTomorrow && nowMin >= slot.startMin && nowMin <= slot.endMin;
           const isOnline =
             slot.roomNo.toLowerCase().includes("online") ||
             slot.title.toLowerCase().includes("online");
@@ -273,12 +215,19 @@ export default function TimetableTab({
           const typeLabel = isOnline ? "Online" : isLab ? "Practical" : "Theory";
 
           return (
-            <CarvedWoodCard key={`${slot.startMin}-${slot.code}-${idx}`}>
+            <CarvedWoodCard
+              key={`${slot.startMin}-${slot.code}-${idx}`}
+              className={isDoomsday && isNext ? "doom-active-class-card" : ""}
+            >
+              {isDoomsday && isNext && <span className="doom-plasma-edge-bar" aria-hidden="true" />}
+
               <div style={{ display: "flex", alignItems: "flex-start" }}>
                 {/* Left Time Column */}
-                <div style={{ width: 60, flexShrink: 0 }}>
-                  <EtchedGoldText size={15}>{formatHHMM(slot.startMin)}</EtchedGoldText>
-                  <div style={{ fontSize: 12, color: "rgba(245, 239, 230, 0.68)", marginTop: 2 }}>
+                <div style={{ width: 62, flexShrink: 0 }}>
+                  <EtchedGoldText size={15} className="tabular-data">
+                    {formatHHMM(slot.startMin)}
+                  </EtchedGoldText>
+                  <div className="tt-end-time tabular-data">
                     to {formatHHMM(slot.endMin)}
                   </div>
                 </div>
@@ -293,67 +242,27 @@ export default function TimetableTab({
                     flexShrink: 0
                   }}
                 >
-                  <span
-                    style={{
-                      width: 9,
-                      height: 9,
-                      borderRadius: "50%",
-                      background: isNext ? "var(--gold-highlight)" : "rgba(255, 255, 255, 0.5)"
-                    }}
-                  />
-                  <span
-                    style={{
-                      width: 1.5,
-                      height: 48,
-                      background: "rgba(255, 255, 255, 0.2)",
-                      marginTop: 2
-                    }}
-                  />
+                  <span className={`tt-rail-node ${isNext ? "active" : ""}`} />
+                  <span className={`tt-rail-line ${isNext ? "active" : ""}`} />
                 </div>
 
                 {/* Right Content Column */}
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div className="row-between" style={{ alignItems: "flex-start" }}>
-                    <div style={{ fontSize: 15.5, fontWeight: 700, color: "#ffffff", lineHeight: 1.28 }}>
-                      {slot.title}
-                    </div>
+                    <div className="tt-course-title">{slot.title}</div>
                     {isNext && (
-                      <span
-                        style={{
-                          fontSize: 10,
-                          fontWeight: 800,
-                          background: "var(--gold-primary)",
-                          color: "#062117",
-                          borderRadius: 6,
-                          padding: "2px 6px",
-                          marginLeft: 6,
-                          flexShrink: 0
-                        }}
-                      >
-                        NEXT
+                      <span className={`tt-next-beacon ${isActiveNow ? "live" : ""}`}>
+                        {isActiveNow ? "ACTIVE" : "NEXT"}
                       </span>
                     )}
                   </div>
 
-                  <div style={{ fontSize: 12, color: "rgba(245, 239, 230, 0.72)", marginTop: 3 }}>
+                  <div className="tt-course-meta">
                     {slot.code}{slot.faculty ? ` • ${slot.faculty}` : ""}
                   </div>
 
                   <div className="row-start" style={{ marginTop: 8, flexWrap: "wrap", gap: 6 }}>
-                    <span
-                      style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: 4,
-                        fontSize: 11,
-                        fontWeight: 600,
-                        color: "var(--gold-highlight)",
-                        background: "rgba(199, 150, 69, 0.2)",
-                        border: "1px solid rgba(199, 150, 69, 0.6)",
-                        borderRadius: 8,
-                        padding: "3px 8px"
-                      }}
-                    >
+                    <span className="tt-type-chip">
                       <span style={{ width: 12, height: 12, display: "inline-flex" }}>
                         {isOnline ? Icons.computer : Icons.book}
                       </span>
@@ -361,20 +270,7 @@ export default function TimetableTab({
                     </span>
 
                     {slot.roomNo && (
-                      <span
-                        style={{
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: 4,
-                          fontSize: 11,
-                          fontWeight: 500,
-                          color: "rgba(245, 239, 230, 0.9)",
-                          background: "rgba(255, 255, 255, 0.11)",
-                          border: "1px solid rgba(255, 255, 255, 0.15)",
-                          borderRadius: 8,
-                          padding: "3px 8px"
-                        }}
-                      >
+                      <span className="tt-room-chip">
                         <span style={{ width: 12, height: 12, display: "inline-flex" }}>{Icons.pin}</span>
                         <span>{slot.roomNo}</span>
                       </span>
@@ -403,7 +299,7 @@ export default function TimetableTab({
               </button>
             </div>
 
-            <div style={{ fontSize: 12, color: "var(--gold-highlight)", marginBottom: 10 }}>
+            <div className="dev-modal-status">
               Active Simulated Date: {devOverrideDate || "Real System Today"}
             </div>
 

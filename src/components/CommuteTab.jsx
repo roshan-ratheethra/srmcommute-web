@@ -9,6 +9,7 @@ import {
   formatTime12Lower,
   getCommutePlan
 } from "../data/trains";
+import { useTheme } from "../themes/ThemeContext";
 import {
   AnalogClockFace,
   AppOnlyLockOverlay,
@@ -36,6 +37,7 @@ export default function CommuteTab({
   holidayReason,
   targetDayOrder
 }) {
+  const { isDoomsday } = useTheme();
   const [manualClassMin, setManualClassMin] = useState(480);
   const [timelineExpanded, setTimelineExpanded] = useState(false);
   const [liveMap, setLiveMap] = useState({});
@@ -129,7 +131,7 @@ export default function CommuteTab({
         buttonText="Download APK"
         apkUrl={LATEST_APK_URL}
       >
-        <CarvedWoodCard>
+        <CarvedWoodCard disableTilt>
           <div className="row-between" style={{ marginBottom: 12 }}>
             <div className="row-start" style={{ minWidth: 0 }}>
               <span style={{ width: 20, height: 20, color: "var(--gold-highlight)", display: "inline-flex", flexShrink: 0 }}>
@@ -172,7 +174,7 @@ export default function CommuteTab({
         buttonText="Download APK"
         apkUrl={LATEST_APK_URL}
       >
-        <CarvedWoodCard>
+        <CarvedWoodCard disableTilt>
           <div className="row-start" style={{ marginBottom: 12 }}>
             <span style={{ width: 20, height: 20, color: "var(--gold-highlight)", display: "inline-flex" }}>
               {Icons.alarm}
@@ -183,15 +185,10 @@ export default function CommuteTab({
           <div className="row-start" style={{ gap: 16, marginBottom: 16 }}>
             <AnalogClockFace hour={wakeHour} minute={wakeMin} size={60} />
             <div>
-              <EtchedGoldText size={22}>{target ? wakeStr : "08:43 am"}</EtchedGoldText>
-              <div
-                style={{
-                  fontSize: 13,
-                  fontFamily: "Georgia, serif",
-                  color: "rgba(245, 239, 230, 0.85)",
-                  marginTop: 2
-                }}
-              >
+              <EtchedGoldText size={22} className="tabular-data">
+                {target ? wakeStr : "08:43 am"}
+              </EtchedGoldText>
+              <div className="wake-alarm-sub">
                 {target
                   ? `For ${formatHHMM(activeClassMin)} class • Train ${target.trainNumber} (${formatHHMM(target.depMin)})`
                   : "For 12:30 class • Train 40525 (09:48)"}
@@ -206,8 +203,8 @@ export default function CommuteTab({
         </CarvedWoodCard>
       </AppOnlyLockOverlay>
 
-      {/* 3. Train to Potheri (POTI) Card (FULLY WORKING) */}
-      <CarvedWoodCard>
+      {/* 3. Train to Potheri (POTI) — 3D Hero Command Card in Doomsday Mode */}
+      <CarvedWoodCard className={isDoomsday ? "doom-hero-command-card" : ""}>
         <div className="row-between" style={{ marginBottom: 10 }}>
           <div className="row-start">
             <span style={{ width: 20, height: 20, color: "var(--gold-highlight)", display: "inline-flex" }}>
@@ -219,55 +216,25 @@ export default function CommuteTab({
           {!hasResolvedClass ? (
             <select
               aria-label="Class start time"
+              className="commute-inline-select"
               value={manualClassMin}
               onChange={e => setManualClassMin(Number(e.target.value))}
-              style={{
-                background: "rgba(199, 150, 69, 0.2)",
-                border: "1px solid var(--gold-primary)",
-                color: "var(--gold-highlight)",
-                borderRadius: 8,
-                padding: "4px 8px",
-                fontSize: 11,
-                fontWeight: 700,
-                outline: "none"
-              }}
             >
               {CLASS_TIME_OPTIONS.map(opt => (
-                <option key={opt.mins} value={opt.mins} style={{ background: "#1e1109", color: "#f5efe6" }}>
+                <option key={opt.mins} value={opt.mins}>
                   {opt.label}
                 </option>
               ))}
             </select>
           ) : (
-            <span
-              style={{
-                fontSize: 10.5,
-                fontWeight: 700,
-                color: "var(--gold-highlight)",
-                background: "rgba(199, 150, 69, 0.16)",
-                border: "1px solid rgba(199, 150, 69, 0.45)",
-                borderRadius: 8,
-                padding: "3px 8px",
-                whiteSpace: "nowrap"
-              }}
-            >
+            <span className="commute-day-chip tabular-data">
               {targetDayOrder ? `Day ${targetDayOrder} • ` : ""}{formatHHMM(activeClassMin)} Class
             </span>
           )}
         </div>
 
         {isTargetHoliday && !hasResolvedClass && (
-          <div
-            style={{
-              fontSize: 11.5,
-              color: "#e8c476",
-              background: "rgba(199, 150, 69, 0.12)",
-              border: "1px solid rgba(199, 150, 69, 0.3)",
-              borderRadius: 8,
-              padding: "6px 10px",
-              marginBottom: 10
-            }}
-          >
+          <div className="commute-holiday-note">
             {holidayReason || "Holiday"} — previewing schedule for {formatHHMM(activeClassMin)} class
           </div>
         )}
@@ -278,31 +245,69 @@ export default function CommuteTab({
               Target Train: {target.trainNumber} - {target.trainName}
             </EtchedGoldText>
 
-            <div
-              style={{
-                marginTop: 6,
-                fontSize: 21,
-                fontWeight: 800,
-                lineHeight: 1.28,
-                color: "var(--gold-highlight)",
-                letterSpacing: "-0.2px"
-              }}
-            >
-              {delay > 0
-                ? `Dep ${station.code}: ${formatHHMM(target.depMin + delay)} (Sch ${formatHHMM(target.depMin)}) • Arr POTI: ${formatHHMM(target.arrMin + delay)}`
-                : `Dep ${station.code}: ${formatHHMM(target.depMin)} • Arr POTI: ${formatHHMM(target.arrMin)}`}
-            </div>
+            {/* Doomsday 3D Animated Emerald Rail-Track Energy Beam */}
+            {isDoomsday ? (
+              <div className="doom-rail-hero-panel">
+                <div className="doom-rail-endpoint">
+                  <span className="doom-station-badge">{station.code}</span>
+                  <span className="doom-rail-time tabular-data">
+                    {formatHHMM(target.depMin + delay)}
+                  </span>
+                  <span className="doom-rail-sub">
+                    {delay > 0 ? `Sch ${formatHHMM(target.depMin)}` : "Depart"}
+                  </span>
+                </div>
+
+                <div className="doom-rail-beam-track" aria-hidden="true">
+                  <div className="doom-rail-beam-base" />
+                  <div className="doom-rail-beam-pulse" />
+                  <div className="doom-rail-beam-spark" />
+                  <span className="doom-rail-duration tabular-data">
+                    {station.minutesToPoti}m EMU
+                  </span>
+                </div>
+
+                <div className="doom-rail-endpoint right">
+                  <span className="doom-station-badge poti">POTI</span>
+                  <span className="doom-rail-time tabular-data">
+                    {formatHHMM(target.arrMin + delay)}
+                  </span>
+                  <span className="doom-rail-sub">Arrive KTR</span>
+                </div>
+              </div>
+            ) : (
+              <div
+                style={{
+                  marginTop: 6,
+                  fontSize: 21,
+                  fontWeight: 800,
+                  lineHeight: 1.28,
+                  color: "var(--gold-highlight)",
+                  letterSpacing: "-0.2px"
+                }}
+              >
+                {delay > 0
+                  ? `Dep ${station.code}: ${formatHHMM(target.depMin + delay)} (Sch ${formatHHMM(target.depMin)}) • Arr POTI: ${formatHHMM(target.arrMin + delay)}`
+                  : `Dep ${station.code}: ${formatHHMM(target.depMin)} • Arr POTI: ${formatHHMM(target.arrMin)}`}
+              </div>
+            )}
 
             <div className="row-start" style={{ marginTop: 10, gap: 10 }}>
               <span className={`status-badge ${delay > 0 ? "status-late" : "status-ontime"}`}>
-                {delay > 0 ? `+${delay}m Late` : liveInfo?.currentStatus || "On Time"}
+                {isDoomsday && (
+                  <span
+                    className={`doom-sonar-ring ${delay > 0 ? "late" : "ontime"}`}
+                    aria-hidden="true"
+                  />
+                )}
+                <span>{delay > 0 ? `+${delay}m Late` : liveInfo?.currentStatus || "On Time"}</span>
               </span>
-              <span style={{ fontSize: 13, fontWeight: 500, color: "rgba(245, 239, 230, 0.85)" }}>
+              <span className="commute-platform-text tabular-data">
                 Platform: {platform}
               </span>
             </div>
 
-            <div style={{ marginTop: 5, fontSize: 12, color: "rgba(245, 239, 230, 0.56)" }}>
+            <div className="commute-updated-text">
               {currentStation ? `Live: ${currentStation} • ${updatedAgoText}` : updatedAgoText}
             </div>
 
@@ -313,15 +318,7 @@ export default function CommuteTab({
             )}
 
             {backup && (
-              <div
-                style={{
-                  marginTop: 10,
-                  fontSize: 14.5,
-                  fontWeight: 700,
-                  color: "rgba(245, 239, 230, 0.92)",
-                  lineHeight: 1.38
-                }}
-              >
+              <div className="commute-backup-line tabular-data">
                 Backup (Closest to Class): {backup.trainNumber} • Dep {station.code}:{" "}
                 {formatHHMM(backup.depMin)} • Arr POTI: {formatHHMM(backup.arrMin)}
               </div>
@@ -332,20 +329,8 @@ export default function CommuteTab({
               <div style={{ marginTop: 10 }}>
                 <button
                   type="button"
+                  className="commute-accordion-btn"
                   onClick={() => setTimelineExpanded(v => !v)}
-                  style={{
-                    width: "100%",
-                    background: "transparent",
-                    border: "none",
-                    padding: "6px 0",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    color: "var(--gold-highlight)",
-                    fontSize: 13,
-                    fontWeight: 600,
-                    cursor: "pointer"
-                  }}
                 >
                   <span>View All Station Timings (MSB → POTI)</span>
                   <span style={{ width: 18, height: 18, display: "inline-flex" }}>
@@ -354,17 +339,7 @@ export default function CommuteTab({
                 </button>
 
                 {timelineExpanded && (
-                  <div
-                    style={{
-                      marginTop: 6,
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: 4,
-                      maxHeight: 290,
-                      overflowY: "auto",
-                      paddingRight: 2
-                    }}
-                  >
+                  <div className="commute-route-list">
                     {routeTimings.map(rt => {
                       const isBoarding = rt.stationCode === station.code;
                       const isPoti = rt.stationCode === "POTI";
@@ -377,33 +352,12 @@ export default function CommuteTab({
                       return (
                         <div
                           key={rt.stationCode}
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "space-between",
-                            padding: "5px 9px",
-                            borderRadius: 8,
-                            background: isHighlighted ? "rgba(199, 150, 69, 0.24)" : "rgba(0, 0, 0, 0.22)",
-                            border: isHighlighted
-                              ? "1px solid var(--gold-primary)"
-                              : "1px solid rgba(255, 255, 255, 0.05)",
-                            fontSize: 12
-                          }}
+                          className={`commute-route-row ${isHighlighted ? "highlighted" : ""}`}
                         >
-                          <span
-                            style={{
-                              fontWeight: isHighlighted ? 700 : 400,
-                              color: isHighlighted ? "var(--gold-highlight)" : "var(--steam-smoke)"
-                            }}
-                          >
+                          <span className="commute-route-name">
                             {rt.stationName} ({rt.stationCode})
                           </span>
-                          <span
-                            style={{
-                              fontWeight: isHighlighted ? 700 : 500,
-                              color: isHighlighted ? "var(--gold-highlight)" : "rgba(245, 239, 230, 0.65)"
-                            }}
-                          >
+                          <span className="commute-route-time tabular-data">
                             {timeDisplay}
                           </span>
                         </div>
@@ -437,7 +391,7 @@ export default function CommuteTab({
             </div>
           </>
         ) : (
-          <div style={{ fontSize: 13.5, color: "rgba(245, 239, 230, 0.8)" }}>
+          <div className="muted-text" style={{ fontSize: 13.5 }}>
             {plan.noTrainReason || "No EMU service matches this arrival window."}
           </div>
         )}

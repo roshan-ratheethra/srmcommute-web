@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
 
 :root {
   --mahogany-deep: #140b07;
@@ -910,3 +910,2095 @@ body {
   color: #fca5a5;
   font-size: 13px;
 }
+
+.tabular-data {
+  font-variant-numeric: tabular-nums;
+}
+
+/* =========================================================================
+   SHARED SEMANTIC CLASSES (Classic Wood Defaults — 100% Parity)
+   ========================================================================= */
+
+.app-error-banner {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(239, 68, 68, 0.16);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  color: #fca5a5;
+  font-size: 12.5px;
+}
+
+.faq-item-box {
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.36);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.faq-item-q {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gold-highlight);
+  margin-bottom: 4px;
+}
+
+.faq-item-a {
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgba(245, 239, 230, 0.85);
+}
+
+.wake-alarm-sub {
+  font-size: 13px;
+  font-family: Georgia, serif;
+  color: rgba(245, 239, 230, 0.85);
+  margin-top: 2px;
+}
+
+.commute-inline-select {
+  background: rgba(199, 150, 69, 0.2);
+  border: 1px solid var(--gold-primary);
+  color: var(--gold-highlight);
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  outline: none;
+}
+
+.commute-inline-select option,
+.wood-select option {
+  background: #1e1109;
+  color: #f5efe6;
+}
+
+.commute-day-chip {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--gold-highlight);
+  background: rgba(199, 150, 69, 0.16);
+  border: 1px solid rgba(199, 150, 69, 0.45);
+  border-radius: 8px;
+  padding: 3px 8px;
+  white-space: nowrap;
+}
+
+.commute-holiday-note {
+  font-size: 11.5px;
+  color: #e8c476;
+  background: rgba(199, 150, 69, 0.12);
+  border: 1px solid rgba(199, 150, 69, 0.3);
+  border-radius: 8px;
+  padding: 6px 10px;
+  margin-bottom: 10px;
+}
+
+.commute-platform-text {
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(245, 239, 230, 0.85);
+}
+
+.commute-updated-text {
+  margin-top: 5px;
+  font-size: 12px;
+  color: rgba(245, 239, 230, 0.56);
+}
+
+.commute-backup-line {
+  margin-top: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: rgba(245, 239, 230, 0.92);
+  line-height: 1.38;
+}
+
+.commute-accordion-btn {
+  width: 100%;
+  background: transparent;
+  border: none;
+  padding: 6px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--gold-highlight);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.commute-route-list {
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 290px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.commute-route-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 12px;
+}
+
+.commute-route-row.highlighted {
+  background: rgba(199, 150, 69, 0.24);
+  border: 1px solid var(--gold-primary);
+}
+
+.commute-route-name {
+  font-weight: 400;
+  color: var(--steam-smoke);
+}
+
+.commute-route-row.highlighted .commute-route-name,
+.commute-route-row.highlighted .commute-route-time {
+  font-weight: 700;
+  color: var(--gold-highlight);
+}
+
+.commute-route-time {
+  font-weight: 500;
+  color: rgba(245, 239, 230, 0.65);
+}
+
+/* Timetable Shared */
+.dev-date-bar {
+  border-radius: 14px;
+  background: rgba(26, 13, 7, 0.88);
+  border: 1px solid rgba(199, 150, 69, 0.55);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dev-date-label {
+  font-size: 12px;
+  color: var(--muted-gold);
+}
+
+.dev-date-val {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gold-highlight);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dev-reset-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: var(--steam-smoke);
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dev-switch-btn {
+  background: var(--gold-primary);
+  border: none;
+  color: #062117;
+  border-radius: 9px;
+  padding: 5px 11px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dev-modal-status {
+  font-size: 12px;
+  color: var(--gold-highlight);
+  margin-bottom: 10px;
+}
+
+.tt-crest-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--gold-primary);
+  color: #062117;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.tt-crest-sub {
+  font-size: 12px;
+  color: rgba(245, 239, 230, 0.72);
+  margin-top: 1px;
+}
+
+.tt-target-tag {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gold-highlight);
+  background: rgba(199, 150, 69, 0.2);
+  border: 1px solid var(--gold-primary);
+  border-radius: 10px;
+  padding: 5px 9px;
+  white-space: nowrap;
+}
+
+.stats-strip-label {
+  font-size: 11px;
+  color: #9e8b76;
+  margin-top: 2px;
+}
+
+.tt-section-meta {
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(245, 239, 230, 0.58);
+}
+
+.tt-end-time {
+  font-size: 12px;
+  color: rgba(245, 239, 230, 0.68);
+  margin-top: 2px;
+}
+
+.tt-rail-node {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.tt-rail-node.active {
+  background: var(--gold-highlight);
+}
+
+.tt-rail-line {
+  width: 1.5px;
+  height: 48px;
+  background: rgba(255, 255, 255, 0.2);
+  margin-top: 2px;
+}
+
+.tt-course-title {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.28;
+}
+
+.tt-next-beacon {
+  font-size: 10px;
+  font-weight: 800;
+  background: var(--gold-primary);
+  color: #062117;
+  border-radius: 6px;
+  padding: 2px 6px;
+  margin-left: 6px;
+  flex-shrink: 0;
+}
+
+.tt-course-meta {
+  font-size: 12px;
+  color: rgba(245, 239, 230, 0.72);
+  margin-top: 3px;
+}
+
+.tt-type-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--gold-highlight);
+  background: rgba(199, 150, 69, 0.2);
+  border: 1px solid rgba(199, 150, 69, 0.6);
+  border-radius: 8px;
+  padding: 3px 8px;
+}
+
+.tt-room-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(245, 239, 230, 0.9);
+  background: rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  padding: 3px 8px;
+}
+
+/* Calendar Shared */
+.cal-nav-btn {
+  background: rgba(199, 150, 69, 0.2);
+  border: 1px solid var(--gold-primary);
+  border-radius: 8px;
+  color: var(--gold-highlight);
+  padding: 5px;
+  display: inline-flex;
+  cursor: pointer;
+}
+
+.cal-term-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(245, 239, 230, 0.85);
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  padding: 4px 9px;
+}
+
+.cal-today-btn {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gold-highlight);
+  background: rgba(199, 150, 69, 0.2);
+  border: 1px solid var(--gold-primary);
+  border-radius: 10px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+
+.cal-selected-sub {
+  font-size: 12px;
+  color: rgba(232, 196, 118, 0.85);
+  margin-top: 2px;
+}
+
+.cal-event-banner {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.36);
+  border: 1px solid rgba(199, 150, 69, 0.4);
+  margin-bottom: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--steam-smoke);
+}
+
+.cal-event-banner.holiday {
+  border-color: rgba(217, 119, 87, 0.45);
+  color: #f2a488;
+}
+
+.cal-add-form {
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(199, 150, 69, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cal-exam-hint {
+  font-size: 12px;
+  color: var(--gold-highlight);
+  background: rgba(199, 150, 69, 0.14);
+  border: 1px solid rgba(199, 150, 69, 0.35);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+
+.cal-empty-msg {
+  font-size: 13px;
+  color: #9e8b76;
+  padding: 6px 0;
+}
+
+.cal-task-item {
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 12px;
+}
+
+.cal-task-time {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gold-highlight);
+}
+
+.cal-task-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--gold-highlight);
+}
+
+.cal-task-sub {
+  font-size: 12px;
+  color: rgba(245, 239, 230, 0.78);
+  margin-top: 2px;
+}
+
+/* Prof Feed Shared */
+.proffeed-apk-banner {
+  border-radius: 14px;
+  background: rgba(36, 22, 12, 0.85);
+  border: 1px solid rgba(199, 150, 69, 0.4);
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.proffeed-apk-text {
+  font-size: 12px;
+  line-height: 1.4;
+  color: rgba(245, 239, 230, 0.82);
+}
+
+.proffeed-empty-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(245, 239, 230, 0.78);
+}
+
+.proffeed-card-heading {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--gold-highlight);
+  margin-bottom: 6px;
+}
+
+.proffeed-card-body {
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #ffffff;
+  margin-bottom: 12px;
+}
+
+.proffeed-due-badge {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 8px;
+}
+
+.proffeed-due-badge.normal {
+  color: var(--gold-highlight);
+  background: rgba(199, 150, 69, 0.2);
+  border: 1px solid var(--gold-primary);
+}
+
+.proffeed-due-badge.red {
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.2);
+  border: 1px solid rgba(239, 68, 68, 0.5);
+}
+
+/* ID Tracker Shared */
+.id-range-tag {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--gold-highlight);
+  background: rgba(199, 150, 69, 0.2);
+  border: 1px solid var(--gold-primary);
+  border-radius: 4px;
+  padding: 2px 6px;
+}
+
+.id-pinned-coord {
+  margin-top: 9px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gold-highlight);
+}
+
+.id-radius-val {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--gold-highlight);
+}
+
+.id-slider-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(199, 150, 69, 0.28);
+}
+
+.id-slider-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--gold-primary);
+}
+
+.id-slider-thumb {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--gold-highlight);
+  border: 2px solid #1a0c06;
+}
+
+/* Settings Shared */
+.settings-logout-btn {
+  background: #5c1d1d;
+  border: 1px solid var(--gold-primary);
+  color: var(--gold-highlight);
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.theme-toggle-switch {
+  cursor: pointer;
+  padding: 0;
+}
+
+.theme-mode-pills {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.theme-choice-btn {
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(199, 150, 69, 0.35);
+  background: rgba(0, 0, 0, 0.3);
+  color: rgba(245, 239, 230, 0.72);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.theme-choice-btn.active {
+  background: var(--gold-primary);
+  border-color: var(--gold-highlight);
+  color: #062117;
+}
+
+.settings-admin-divider {
+  border-top: 1px solid rgba(199, 150, 69, 0.22);
+  padding-top: 12px;
+}
+
+.settings-anchor-msg {
+  font-size: 12px;
+  color: var(--gold-highlight);
+  margin-bottom: 8px;
+}
+
+.settings-footer-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(245, 239, 230, 0.8);
+}
+
+.settings-privacy-link {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gold-highlight);
+  text-decoration: none;
+}
+
+.settings-disclaimer-btn {
+  width: 100%;
+  background: transparent;
+  border: none;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: rgba(232, 196, 118, 0.72);
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.settings-disclaimer-body {
+  margin-top: 6px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: rgba(245, 239, 230, 0.75);
+}
+
+
+/* =========================================================================
+   DOOMSDAY 3D CINEMATIC THEME — MARVEL LATVERIAN FORGED TITANIUM & EMERALD
+   Strictly gated to [data-theme="doomsday"]
+   ========================================================================= */
+
+html[data-theme="doomsday"],
+body[data-theme="doomsday"] {
+  --doom-void: #030705;
+  --doom-gunmetal-bottom: #0b130f;
+  --doom-gunmetal-top: #121e18;
+  --doom-silver: #cbd5e1;
+  --doom-silver-bright: #e2ece7;
+  --doom-ice: #ffffff;
+  --doom-ice-soft: #f8fafc;
+  --doom-emerald: #10b981;
+  --doom-emerald-bright: #34d399;
+  --doom-emerald-glow: #6ee7b7;
+  --doom-amber: #f59e0b;
+
+  /* Map shared legacy tokens cleanly to Titanium & Emerald so zero brown/gold ever leaks */
+  --gold-highlight: #e2ece7;
+  --gold-bright: #34d399;
+  --gold-primary: #10b981;
+  --gold-dark: #065f46;
+  --steam-smoke: #f8fafc;
+  --muted-gold: #94a3b8;
+  --muted-cream: rgba(226, 236, 231, 0.72);
+  --btn-dark-text: #03150e;
+
+  background: #030705;
+  color: #f8fafc;
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* Fullscreen 3D WebGL Canvases & Overlays */
+.doomsday-webgl-fullscreen {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+  background: #030705;
+}
+
+.doomsday-webgl-fallback-bg {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 24%, rgba(16, 185, 129, 0.22) 0%, rgba(6, 78, 59, 0.14) 36%, rgba(3, 7, 5, 0.96) 76%),
+    #030705;
+}
+
+.arcane-smoke-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 90;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+.arcane-click-burst-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 95;
+  pointer-events: none;
+}
+
+/* Viewport & Centered 460px Forged Shell Over Full-Screen 3D World */
+[data-theme="doomsday"].app-viewport {
+  background: transparent;
+}
+
+[data-theme="doomsday"] .app-shell {
+  background: linear-gradient(
+    180deg,
+    rgba(6, 12, 9, 0.72) 0%,
+    rgba(7, 14, 11, 0.78) 55%,
+    rgba(4, 9, 7, 0.88) 100%
+  );
+  border-left: 1px solid rgba(203, 213, 225, 0.12);
+  border-right: 1px solid rgba(203, 213, 225, 0.12);
+  box-shadow:
+    0 0 80px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(110, 231, 183, 0.12);
+  z-index: 2;
+}
+
+.doomsday-z-stage {
+  perspective: 1100px;
+  transform-style: preserve-3d;
+}
+
+[data-theme="doomsday"] .tabular-data {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Brushed Titanium Silver Metallic Headers */
+[data-theme="doomsday"] .etched-gold {
+  font-family: "Cinzel", Georgia, serif;
+  color: #e2ece7;
+  background: linear-gradient(180deg, #ffffff 0%, #e2ece7 52%, #94a3b8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.85));
+  letter-spacing: 0.5px;
+}
+
+[data-theme="doomsday"] .etched-gold-sans {
+  color: #f8fafc;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+}
+
+[data-theme="doomsday"] .brand-subway-icon {
+  color: #34d399 !important;
+  filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.5));
+}
+
+[data-theme="doomsday"] .ktr-badge {
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.5);
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.18);
+}
+
+[data-theme="doomsday"] .header-sq-btn {
+  background: linear-gradient(180deg, rgba(22, 34, 28, 0.92), rgba(10, 17, 13, 0.95));
+  border: 1px solid rgba(203, 213, 225, 0.24);
+  color: #e2ece7;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 12px rgba(0, 0, 0, 0.45);
+  transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+[data-theme="doomsday"] .header-sq-btn:hover {
+  border-color: rgba(52, 211, 153, 0.65);
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(16, 185, 129, 0.28);
+}
+
+[data-theme="doomsday"] .header-sq-btn:active {
+  transform: perspective(500px) translateZ(-8px) scale(0.94);
+}
+
+[data-theme="doomsday"] .header-sq-btn.active {
+  background: linear-gradient(180deg, #34d399, #10b981);
+  border-color: #6ee7b7;
+  color: #03150e;
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.45);
+}
+
+/* =========================================================================
+   3D TILT & SPECULAR-SHEEN FORGED TITANIUM CARDS
+   ========================================================================= */
+
+[data-theme="doomsday"] .carved-card.doom-forged-card {
+  border-radius: 18px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(226, 236, 231, 0.018) 0px,
+      rgba(226, 236, 231, 0.018) 1px,
+      transparent 1px,
+      transparent 5px
+    ),
+    linear-gradient(168deg, rgba(18, 30, 24, 0.94) 0%, rgba(11, 19, 15, 0.96) 60%, rgba(8, 14, 11, 0.98) 100%);
+  border: 1px solid rgba(203, 213, 225, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(226, 236, 231, 0.2),
+    inset 0 -2px 10px rgba(0, 0, 0, 0.65),
+    0 14px 32px rgba(0, 0, 0, 0.62);
+  transform-style: preserve-3d;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+  will-change: transform;
+}
+
+[data-theme="doomsday"] .carved-card.doom-forged-card::before,
+[data-theme="doomsday"] .carved-card.doom-forged-card::after {
+  pointer-events: none;
+}
+
+[data-theme="doomsday"] .carved-card.doom-forged-card.no-tilt {
+  transform: none !important;
+  transform-style: flat;
+  will-change: auto;
+}
+
+[data-theme="doomsday"] .carved-card.doom-forged-card:hover {
+  border-color: rgba(52, 211, 153, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(110, 231, 183, 0.35),
+    0 18px 38px rgba(0, 0, 0, 0.72),
+    0 0 22px rgba(16, 185, 129, 0.12);
+}
+
+.doom-top-bevel {
+  position: absolute;
+  top: 0;
+  left: 14px;
+  right: 14px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(203, 213, 225, 0.45) 28%,
+    rgba(110, 231, 183, 0.72) 50%,
+    rgba(203, 213, 225, 0.45) 72%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: 3;
+}
+
+.doom-specular-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: var(--sheen-opacity, 0);
+  transition: opacity 0.26s ease;
+  background: radial-gradient(
+    280px circle at var(--mx, 50%) var(--my, 35%),
+    rgba(226, 236, 231, 0.14) 0%,
+    rgba(52, 211, 153, 0.09) 34%,
+    transparent 70%
+  );
+}
+
+/* Etched Geometric Arcane Corner Brackets */
+.doom-bracket {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  pointer-events: none;
+  z-index: 3;
+  border-color: rgba(203, 213, 225, 0.42);
+  border-style: solid;
+  border-width: 0;
+  transition: border-color 0.22s ease;
+}
+
+.doom-forged-card:hover .doom-bracket {
+  border-color: rgba(52, 211, 153, 0.85);
+}
+
+.doom-bracket.tl { top: 6px; left: 6px; border-top-width: 1.5px; border-left-width: 1.5px; border-top-left-radius: 3px; }
+.doom-bracket.tr { top: 6px; right: 6px; border-top-width: 1.5px; border-right-width: 1.5px; border-top-right-radius: 3px; }
+.doom-bracket.bl { bottom: 6px; left: 6px; border-bottom-width: 1.5px; border-left-width: 1.5px; border-bottom-left-radius: 3px; }
+.doom-bracket.br { bottom: 6px; right: 6px; border-bottom-width: 1.5px; border-right-width: 1.5px; border-bottom-right-radius: 3px; }
+
+/* =========================================================================
+   DOOMSDAY BUTTONS, INPUTS & TACTILE 3D Z-PRESS RECOIL
+   ========================================================================= */
+
+[data-theme="doomsday"] .wood-input,
+[data-theme="doomsday"] .wood-select,
+[data-theme="doomsday"] .wood-textarea {
+  background: rgba(6, 12, 9, 0.9);
+  border: 1px solid rgba(203, 213, 225, 0.22);
+  color: #f8fafc;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55);
+  touch-action: manipulation;
+  position: relative;
+  z-index: 2;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+[data-theme="doomsday"] .wood-input:focus,
+[data-theme="doomsday"] .wood-select:focus,
+[data-theme="doomsday"] .wood-textarea:focus {
+  border-color: #34d399;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55), 0 0 0 2px rgba(16, 185, 129, 0.22);
+}
+
+[data-theme="doomsday"] .wood-input::placeholder,
+[data-theme="doomsday"] .wood-textarea::placeholder {
+  color: rgba(148, 163, 184, 0.65);
+}
+
+[data-theme="doomsday"] .wood-select option,
+[data-theme="doomsday"] .commute-inline-select option {
+  background: #0b130f;
+  color: #f8fafc;
+}
+
+[data-theme="doomsday"] .wood-btn-gold {
+  background: linear-gradient(180deg, #34d399 0%, #10b981 55%, #059669 100%);
+  color: #03150e;
+  border: 1px solid rgba(110, 231, 183, 0.65);
+  touch-action: manipulation;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 6px 18px rgba(16, 185, 129, 0.28);
+  transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), filter 0.16s ease, box-shadow 0.16s ease;
+}
+
+[data-theme="doomsday"] .wood-btn-gold:hover {
+  filter: brightness(1.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 8px 22px rgba(52, 211, 153, 0.38);
+}
+
+[data-theme="doomsday"] .wood-btn-gold:active {
+  transform: perspective(600px) translateZ(-8px) scale(0.95);
+}
+
+[data-theme="doomsday"] .wood-btn-outline {
+  border: 1px solid rgba(203, 213, 225, 0.3);
+  background: linear-gradient(180deg, rgba(18, 30, 24, 0.85), rgba(10, 17, 13, 0.92));
+  color: #e2ece7;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.16s ease, background 0.16s ease;
+}
+
+[data-theme="doomsday"] .wood-btn-outline:hover {
+  border-color: rgba(52, 211, 153, 0.65);
+  background: rgba(16, 185, 129, 0.14);
+  color: #ffffff;
+}
+
+[data-theme="doomsday"] .wood-btn-outline:active {
+  transform: perspective(600px) translateZ(-8px) scale(0.95);
+}
+
+[data-theme="doomsday"] .wood-switch {
+  background: rgba(15, 23, 20, 0.9);
+  border: 1px solid rgba(203, 213, 225, 0.28);
+}
+
+[data-theme="doomsday"] .wood-switch.on {
+  background: linear-gradient(90deg, #059669, #34d399);
+  border-color: #6ee7b7;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.45);
+}
+
+[data-theme="doomsday"] .wood-switch-thumb {
+  background: #e2ece7;
+}
+
+[data-theme="doomsday"] .wood-switch.on .wood-switch-thumb {
+  background: #03150e;
+}
+
+/* =========================================================================
+   3D FLOATING FORGED-GLASS NAV DOCK (NO LAGGY BACKDROP-FILTER OVER WEBGL)
+   ========================================================================= */
+
+[data-theme="doomsday"] .floating-pill-nav.doom-nav-dock {
+  background: linear-gradient(180deg, rgba(14, 24, 19, 0.95) 0%, rgba(7, 13, 10, 0.98) 100%);
+  backdrop-filter: none;
+  border: 1px solid rgba(203, 213, 225, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(110, 231, 183, 0.26),
+    0 14px 36px rgba(0, 0, 0, 0.84),
+    0 0 24px rgba(16, 185, 129, 0.12);
+  perspective: 800px;
+}
+
+[data-theme="doomsday"] .nav-pill-btn {
+  position: relative;
+  color: #94a3b8;
+  transition: color 0.18s ease, transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-theme="doomsday"] .nav-pill-btn:hover {
+  color: #e2ece7;
+}
+
+[data-theme="doomsday"] .nav-pill-btn:hover .nav-main-icon {
+  transform: translateY(-2px) scale(1.08);
+}
+
+[data-theme="doomsday"] .nav-pill-btn.active {
+  background: transparent;
+  color: #ffffff;
+}
+
+[data-theme="doomsday"] .nav-pill-btn.active .nav-main-icon {
+  color: #6ee7b7;
+  transform: translateY(-2px) scale(1.14);
+  filter: drop-shadow(0 0 8px rgba(52, 211, 153, 0.65));
+}
+
+[data-theme="doomsday"] .nav-pill-btn:active {
+  transform: perspective(500px) translateZ(-6px) scale(0.95);
+}
+
+.doom-nav-energy-capsule {
+  position: absolute;
+  inset: 1px 2px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0.26) 0%, rgba(6, 78, 59, 0.34) 100%);
+  border: 1px solid rgba(52, 211, 153, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(167, 243, 208, 0.35),
+    0 0 14px rgba(16, 185, 129, 0.26);
+  z-index: 1;
+}
+
+[data-theme="doomsday"] .nav-lock-badge {
+  background: #0b130f;
+  border-color: rgba(203, 213, 225, 0.45);
+  color: #cbd5e1;
+}
+
+[data-theme="doomsday"] .nav-urgency-dot {
+  background: #f59e0b;
+  border-color: #0b130f;
+  box-shadow: 0 0 6px #f59e0b;
+}
+
+/* =========================================================================
+   CINEMATIC 3D LOGIN STAGE + MULTI-LAYERED DR. DOOM RIG + PRECISION LED EYES
+   ========================================================================= */
+
+.doomsday-login-viewport {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: #030705;
+}
+
+.doomsday-hijack-flash {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 44%, rgba(110, 231, 183, 0.62) 0%, rgba(16, 185, 129, 0.22) 45%, transparent 78%);
+  transition: opacity 0.28s ease;
+}
+
+.doomsday-hijack-flash.active {
+  animation: doomHijackPulse 0.85s ease-out forwards;
+}
+
+@keyframes doomHijackPulse {
+  0% { opacity: 0; }
+  22% { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+
+.doomsday-login-topbar {
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  right: 14px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.doom-hud-pill,
+.doom-sound-btn {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(18, 30, 24, 0.92), rgba(9, 16, 12, 0.95));
+  border: 1px solid rgba(203, 213, 225, 0.28);
+  color: #e2ece7;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 6px 18px rgba(0, 0, 0, 0.6);
+  transition: transform 0.14s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.doom-hud-pill:hover,
+.doom-sound-btn:hover {
+  border-color: rgba(52, 211, 153, 0.72);
+  color: #ffffff;
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.32);
+}
+
+.doom-hud-pill:active,
+.doom-sound-btn:active {
+  transform: perspective(500px) translateZ(-6px) scale(0.95);
+}
+
+.doom-sound-btn.active {
+  border-color: rgba(52, 211, 153, 0.62);
+  color: #6ee7b7;
+}
+
+.doom-sound-btn.muted {
+  color: #94a3b8;
+}
+
+.doomsday-login-stage {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  min-height: 100vh;
+  padding: 64px 18px 26px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  z-index: 10;
+  perspective: 1100px;
+}
+
+.doomsday-act-caption {
+  position: fixed;
+  bottom: 42px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2.2px;
+  color: #6ee7b7;
+  text-shadow: 0 0 14px rgba(16, 185, 129, 0.75);
+  pointer-events: none;
+  z-index: 15;
+}
+
+/* MID LAYER (z-index: 10): Interactive Three.js 3D Relief Dr. Doom Hero */
+.doom-hero-backdrop-anchor {
+  position: relative;
+  width: min(420px, 98vw);
+  margin-bottom: -102px;
+  z-index: 10;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.doom-hero-backdrop-anchor.interactive {
+  pointer-events: auto;
+}
+
+.doom-hero-3d-mount {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 4.4;
+  background: transparent;
+  overflow: visible;
+  touch-action: none;
+}
+
+.doom-hero-3d-mount canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  outline: none;
+}
+
+/* Clean Static CSS Fallback when WebGL is unavailable */
+.doom-hero-static-fallback {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 4.4;
+  pointer-events: none;
+  overflow: hidden;
+  -webkit-mask-image: radial-gradient(ellipse 84% 86% at 50% 42%, #000 54%, rgba(0, 0, 0, 0.72) 72%, transparent 98%);
+  mask-image: radial-gradient(ellipse 84% 86% at 50% 42%, #000 54%, rgba(0, 0, 0, 0.72) 72%, transparent 98%);
+}
+
+.doom-hero-static-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  filter: drop-shadow(0 0 22px rgba(16, 185, 129, 0.32));
+}
+
+/* TOP INTERACTIVE FORM LAYER (z-index: 30): Cleanly above Doom canvas & background */
+.doom-login-card-wrap {
+  position: relative;
+  width: 100%;
+  z-index: 30;
+  pointer-events: auto;
+  transform-style: flat;
+}
+
+.doom-login-card-wrap.settled {
+  transform: none !important;
+}
+
+.doom-login-header-brand {
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.doom-login-subtitle {
+  margin-top: 3px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #cbd5e1;
+  letter-spacing: 0.35px;
+}
+
+.doom-login-apk-divider {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(203, 213, 225, 0.14);
+  text-align: center;
+}
+
+.doom-login-footer {
+  text-align: center;
+  margin-top: 14px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: rgba(148, 163, 184, 0.72);
+}
+
+.doom-privacy-link {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #6ee7b7;
+  text-decoration: none;
+}
+
+/* FRONT 3D LAYER: Faint Emerald Plasma Sparks Drifting Across Foreground */
+.doom-front-sparks-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 20;
+}
+
+.doom-front-spark {
+  position: absolute;
+  bottom: -10px;
+  border-radius: 50%;
+  background: #6ee7b7;
+  box-shadow: 0 0 8px #34d399, 0 0 16px rgba(16, 185, 129, 0.7);
+  opacity: 0;
+  pointer-events: none;
+  animation-name: doomSparkDrift;
+  animation-timing-function: ease-out;
+  animation-iteration-count: infinite;
+}
+
+@keyframes doomSparkDrift {
+  0% {
+    transform: translateY(0) translateX(0) scale(0.6);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.72;
+  }
+  75% {
+    opacity: 0.32;
+  }
+  100% {
+    transform: translateY(-76vh) translateX(26px) scale(0.2);
+    opacity: 0;
+  }
+}
+
+/* =========================================================================
+   BESPOKE DOOMSDAY TAB UPGRADES
+   ========================================================================= */
+
+/* Modals */
+[data-theme="doomsday"] .wood-modal-backdrop {
+  background: rgba(2, 6, 4, 0.84);
+  backdrop-filter: none;
+}
+
+[data-theme="doomsday"] .wood-modal-dialog {
+  background: linear-gradient(170deg, #121e18 0%, #0b130f 100%);
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9), 0 0 32px rgba(16, 185, 129, 0.14);
+}
+
+[data-theme="doomsday"] .faq-item-box {
+  background: rgba(5, 10, 8, 0.75);
+  border: 1px solid rgba(203, 213, 225, 0.14);
+}
+
+[data-theme="doomsday"] .faq-item-q {
+  color: #e2ece7;
+}
+
+[data-theme="doomsday"] .faq-item-a {
+  color: #cbd5e1;
+}
+
+/* AppOnlyLockOverlay in Doomsday */
+[data-theme="doomsday"] .lock-scrim {
+  background: radial-gradient(circle at center, rgba(4, 9, 7, 0.55) 0%, rgba(3, 7, 5, 0.84) 100%);
+}
+
+[data-theme="doomsday"] .lock-card {
+  background: linear-gradient(170deg, rgba(17, 29, 23, 0.97) 0%, rgba(9, 16, 12, 0.98) 100%);
+  border-color: rgba(52, 211, 153, 0.48);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.85), 0 0 24px rgba(16, 185, 129, 0.16);
+}
+
+[data-theme="doomsday"] .lock-icon-circle {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.55);
+  color: #6ee7b7;
+}
+
+[data-theme="doomsday"] .lock-badge {
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.45);
+}
+
+[data-theme="doomsday"] .lock-title {
+  color: #f8fafc;
+}
+
+[data-theme="doomsday"] .lock-desc {
+  color: #cbd5e1;
+}
+
+[data-theme="doomsday"] .lock-cta-pill {
+  background: linear-gradient(180deg, #34d399, #10b981);
+  color: #03150e;
+}
+
+/* --- 1. COMMUTE TAB: 3D HERO COMMAND CARD & ANIMATED EMERALD RAIL BEAM --- */
+[data-theme="doomsday"] .doom-hero-command-card {
+  border-color: rgba(52, 211, 153, 0.38) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(110, 231, 183, 0.32),
+    0 18px 40px rgba(0, 0, 0, 0.75),
+    0 0 28px rgba(16, 185, 129, 0.14) !important;
+}
+
+.doom-rail-hero-panel {
+  margin-top: 12px;
+  padding: 14px 12px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(5, 10, 8, 0.86) 0%, rgba(9, 17, 13, 0.92) 100%);
+  border: 1px solid rgba(203, 213, 225, 0.16);
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.doom-rail-endpoint {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.doom-rail-endpoint.right {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.doom-station-badge {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  color: #e2ece7;
+  background: rgba(203, 213, 225, 0.12);
+  border: 1px solid rgba(203, 213, 225, 0.34);
+  border-radius: 6px;
+  padding: 2px 7px;
+}
+
+.doom-station-badge.poti {
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(52, 211, 153, 0.65);
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.25);
+}
+
+.doom-rail-time {
+  font-size: 24px;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.1;
+  letter-spacing: -0.5px;
+  text-shadow: 0 0 16px rgba(255, 255, 255, 0.2);
+}
+
+.doom-rail-sub {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+.doom-rail-beam-track {
+  position: relative;
+  height: 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.doom-rail-beam-base {
+  width: 100%;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(203, 213, 225, 0.3), rgba(52, 211, 153, 0.5), rgba(110, 231, 183, 0.85));
+}
+
+.doom-rail-beam-pulse {
+  position: absolute;
+  top: 50%;
+  left: -35%;
+  width: 45%;
+  height: 4px;
+  transform: translateY(-50%);
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, #34d399, #ffffff, transparent);
+  box-shadow: 0 0 12px #34d399;
+  animation: doomRailBeamRun 2.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.doom-rail-beam-spark {
+  position: absolute;
+  top: 50%;
+  left: -10%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  background: #ffffff;
+  box-shadow: 0 0 10px #6ee7b7, 0 0 18px #10b981;
+  animation: doomRailBeamRun 2.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes doomRailBeamRun {
+  0% { left: -35%; opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { left: 110%; opacity: 0; }
+}
+
+.doom-rail-duration {
+  margin-top: 7px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #6ee7b7;
+  letter-spacing: 0.4px;
+}
+
+/* Live Delay Radar-Sonar Ring */
+.doom-sonar-ring {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 2px;
+  display: inline-block;
+  background: #34d399;
+}
+
+.doom-sonar-ring.late {
+  background: #f87171;
+}
+
+.doom-sonar-ring::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  color: #34d399;
+  animation: doomSonarExpand 1.9s ease-out infinite;
+}
+
+.doom-sonar-ring.late::after {
+  color: #f87171;
+}
+
+@keyframes doomSonarExpand {
+  0% { transform: scale(0.5); opacity: 0.9; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+
+[data-theme="doomsday"] .commute-inline-select {
+  background: rgba(11, 19, 15, 0.92);
+  border-color: rgba(52, 211, 153, 0.45);
+  color: #e2ece7;
+}
+
+[data-theme="doomsday"] .commute-day-chip {
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.42);
+}
+
+[data-theme="doomsday"] .commute-holiday-note {
+  color: #e2ece7;
+  background: rgba(16, 185, 129, 0.1);
+  border-color: rgba(52, 211, 153, 0.35);
+}
+
+[data-theme="doomsday"] .commute-platform-text {
+  color: #e2ece7;
+}
+
+[data-theme="doomsday"] .commute-updated-text {
+  color: #94a3b8;
+}
+
+[data-theme="doomsday"] .commute-backup-line {
+  color: #e2ece7;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(203, 213, 225, 0.06);
+  border: 1px solid rgba(203, 213, 225, 0.12);
+  font-size: 12.5px;
+}
+
+[data-theme="doomsday"] .commute-accordion-btn {
+  color: #e2ece7;
+}
+
+[data-theme="doomsday"] .commute-route-row {
+  background: rgba(5, 10, 8, 0.65);
+  border-color: rgba(203, 213, 225, 0.08);
+}
+
+[data-theme="doomsday"] .commute-route-row.highlighted {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.55);
+}
+
+[data-theme="doomsday"] .commute-route-row.highlighted .commute-route-name,
+[data-theme="doomsday"] .commute-route-row.highlighted .commute-route-time {
+  color: #ffffff;
+}
+
+[data-theme="doomsday"] .commute-route-time {
+  color: #94a3b8;
+}
+
+[data-theme="doomsday"] .wake-alarm-sub {
+  font-family: inherit;
+  color: #cbd5e1;
+}
+
+/* --- 2. TIMETABLE TAB: FORGED TITANIUM DAY ORDER CREST + PLASMA EDGE BAR --- */
+[data-theme="doomsday"] .doom-day-crest-card {
+  overflow: hidden;
+}
+
+.doom-crest-sheen {
+  position: absolute;
+  top: -30%;
+  left: -60%;
+  width: 44%;
+  height: 180%;
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    rgba(226, 236, 231, 0.06) 40%,
+    rgba(110, 231, 183, 0.16) 50%,
+    rgba(226, 236, 231, 0.05) 60%,
+    transparent 100%
+  );
+  transform: skewX(-18deg);
+  pointer-events: none;
+  z-index: 2;
+  animation: doomCrestSweep 6.5s ease-in-out infinite;
+}
+
+@keyframes doomCrestSweep {
+  0%, 62% { left: -65%; opacity: 0; }
+  74% { opacity: 1; }
+  100% { left: 135%; opacity: 0; }
+}
+
+[data-theme="doomsday"] .tt-crest-icon {
+  background: linear-gradient(145deg, #cbd5e1 0%, #64748b 100%);
+  color: #030705;
+  box-shadow: inset 0 1px 0 #ffffff, 0 0 14px rgba(203, 213, 225, 0.2);
+}
+
+[data-theme="doomsday"] .tt-crest-sub {
+  color: #94a3b8;
+}
+
+[data-theme="doomsday"] .tt-target-tag {
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.5);
+}
+
+[data-theme="doomsday"] .stats-strip {
+  background: rgba(4, 9, 7, 0.8);
+  border: 1px solid rgba(203, 213, 225, 0.14);
+}
+
+[data-theme="doomsday"] .stats-strip-label {
+  color: #94a3b8;
+}
+
+[data-theme="doomsday"] .day-order-pill {
+  background: rgba(12, 21, 16, 0.85);
+  border-color: rgba(203, 213, 225, 0.18);
+  color: #cbd5e1;
+}
+
+[data-theme="doomsday"] .day-order-pill:hover {
+  border-color: rgba(52, 211, 153, 0.5);
+  color: #ffffff;
+}
+
+[data-theme="doomsday"] .day-order-pill.active {
+  background: linear-gradient(180deg, #34d399, #10b981);
+  border-color: #6ee7b7;
+  color: #03150e;
+  box-shadow: 0 0 14px rgba(16, 185, 129, 0.35);
+}
+
+[data-theme="doomsday"] .tt-section-meta {
+  color: #94a3b8;
+}
+
+[data-theme="doomsday"] .doom-active-class-card {
+  border-color: rgba(52, 211, 153, 0.52) !important;
+  box-shadow: 0 0 24px rgba(16, 185, 129, 0.18) !important;
+}
+
+.doom-plasma-edge-bar {
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: 0;
+  width: 3.5px;
+  border-radius: 0 4px 4px 0;
+  background: linear-gradient(180deg, #6ee7b7, #10b981, #34d399);
+  background-size: 100% 200%;
+  box-shadow: 0 0 14px #34d399;
+  animation: doomPlasmaFlow 2.2s linear infinite;
+  z-index: 4;
+}
+
+@keyframes doomPlasmaFlow {
+  0% { background-position: 0% 0%; }
+  100% { background-position: 0% 200%; }
+}
+
+[data-theme="doomsday"] .tt-end-time {
+  color: #94a3b8;
+}
+
+[data-theme="doomsday"] .tt-rail-node {
+  background: #64748b;
+}
+
+[data-theme="doomsday"] .tt-rail-node.active {
+  background: #34d399;
+  box-shadow: 0 0 10px #34d399;
+}
+
+[data-theme="doomsday"] .tt-rail-line {
+  background: rgba(203, 213, 225, 0.18);
+}
+
+[data-theme="doomsday"] .tt-rail-line.active {
+  background: linear-gradient(180deg, #34d399, rgba(52, 211, 153, 0.12));
+}
+
+[data-theme="doomsday"] .tt-next-beacon {
+  background: linear-gradient(90deg, #10b981, #34d399);
+  color: #03150e;
+  box-shadow: 0 0 14px rgba(52, 211, 153, 0.55);
+  animation: doomBeaconPulse 2s ease-in-out infinite;
+}
+
+@keyframes doomBeaconPulse {
+  0%, 100% { box-shadow: 0 0 10px rgba(52, 211, 153, 0.45); }
+  50% { box-shadow: 0 0 20px rgba(110, 231, 183, 0.85); }
+}
+
+[data-theme="doomsday"] .tt-course-meta {
+  color: #94a3b8;
+}
+
+[data-theme="doomsday"] .tt-type-chip {
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.45);
+}
+
+[data-theme="doomsday"] .tt-room-chip {
+  color: #e2ece7;
+  background: rgba(203, 213, 225, 0.1);
+  border-color: rgba(203, 213, 225, 0.22);
+}
+
+[data-theme="doomsday"] .dev-date-bar {
+  background: rgba(11, 19, 15, 0.92);
+  border-color: rgba(52, 211, 153, 0.4);
+}
+
+[data-theme="doomsday"] .dev-date-label {
+  color: #94a3b8;
+}
+
+[data-theme="doomsday"] .dev-date-val,
+[data-theme="doomsday"] .dev-modal-status {
+  color: #6ee7b7;
+}
+
+[data-theme="doomsday"] .dev-switch-btn {
+  background: linear-gradient(180deg, #34d399, #10b981);
+  color: #03150e;
+}
+
+/* --- 3. CALENDAR TAB: 3D HOVER-ELEVATING TILES + EMERALD TODAY HALO + AMBER EXAM PLASMA --- */
+[data-theme="doomsday"] .cal-nav-btn,
+[data-theme="doomsday"] .cal-today-btn {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.48);
+  color: #e2ece7;
+}
+
+[data-theme="doomsday"] .cal-term-badge {
+  color: #cbd5e1;
+  background: rgba(203, 213, 225, 0.1);
+  border-color: rgba(203, 213, 225, 0.2);
+}
+
+[data-theme="doomsday"] .cal-dow-cell {
+  color: #94a3b8;
+}
+
+[data-theme="doomsday"] .cal-cell-btn {
+  background: rgba(8, 15, 12, 0.55);
+  border: 1px solid rgba(203, 213, 225, 0.08);
+  color: #f8fafc;
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+[data-theme="doomsday"] .cal-cell-btn:hover {
+  transform: translateY(-3px) scale(1.04);
+  border-color: rgba(203, 213, 225, 0.42);
+  background: rgba(18, 32, 25, 0.9);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.55), 0 0 10px rgba(52, 211, 153, 0.16);
+  z-index: 3;
+}
+
+[data-theme="doomsday"] .cal-cell-btn.outside {
+  color: rgba(148, 163, 184, 0.35);
+  background: rgba(5, 9, 7, 0.35);
+}
+
+[data-theme="doomsday"] .cal-cell-btn.today {
+  border: 1.5px solid #34d399;
+  box-shadow: 0 0 14px rgba(16, 185, 129, 0.45), inset 0 0 10px rgba(16, 185, 129, 0.16);
+}
+
+[data-theme="doomsday"] .cal-cell-btn.selected {
+  background: linear-gradient(180deg, #34d399, #10b981);
+  border-color: #a7f3d0;
+  color: #03150e;
+  box-shadow: 0 0 18px rgba(52, 211, 153, 0.5);
+}
+
+[data-theme="doomsday"] .cal-tag.do { color: #cbd5e1; }
+[data-theme="doomsday"] .cal-tag.hol { color: #f87171; }
+[data-theme="doomsday"] .cal-cell-btn.selected .cal-tag { color: #03150e; }
+
+.exam-plasma-dot {
+  width: 5px;
+  height: 5px;
+  box-shadow: 0 0 6px #f59e0b, 0 0 11px rgba(245, 158, 11, 0.85);
+}
+
+[data-theme="doomsday"] .cal-selected-sub {
+  color: #6ee7b7;
+}
+
+[data-theme="doomsday"] .cal-event-banner {
+  background: rgba(5, 10, 8, 0.72);
+  border-color: rgba(52, 211, 153, 0.35);
+  color: #f8fafc;
+}
+
+[data-theme="doomsday"] .cal-event-banner.holiday {
+  border-color: rgba(248, 113, 113, 0.42);
+  color: #fca5a5;
+}
+
+[data-theme="doomsday"] .cal-add-form {
+  border-bottom-color: rgba(203, 213, 225, 0.16);
+}
+
+[data-theme="doomsday"] .cal-exam-hint {
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.4);
+}
+
+[data-theme="doomsday"] .cal-empty-msg {
+  color: #94a3b8;
+}
+
+[data-theme="doomsday"] .cal-task-item {
+  background: rgba(5, 10, 8, 0.78);
+  border-color: rgba(203, 213, 225, 0.14);
+}
+
+[data-theme="doomsday"] .cal-task-title {
+  color: #ffffff;
+}
+
+[data-theme="doomsday"] .cal-task-time {
+  color: #6ee7b7;
+}
+
+[data-theme="doomsday"] .cal-task-sub {
+  color: #94a3b8;
+}
+
+/* --- 4. PROF FEED TAB: LATVERIAN INTEL FEED & SLIDING FILTER CAPSULE --- */
+[data-theme="doomsday"] .segmented-bar {
+  background: rgba(7, 13, 10, 0.94);
+  border: 1px solid rgba(203, 213, 225, 0.2);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.65);
+}
+
+[data-theme="doomsday"] .segment-btn {
+  position: relative;
+  color: #94a3b8;
+}
+
+[data-theme="doomsday"] .segment-btn.active {
+  background: transparent;
+  color: #03150e;
+}
+
+.doom-segment-slider {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #34d399, #10b981);
+  border: 1px solid #6ee7b7;
+  box-shadow: 0 0 14px rgba(16, 185, 129, 0.35);
+  z-index: 1;
+}
+
+[data-theme="doomsday"] .proffeed-apk-banner {
+  background: rgba(11, 19, 15, 0.88);
+  border-color: rgba(203, 213, 225, 0.18);
+}
+
+[data-theme="doomsday"] .proffeed-apk-text,
+[data-theme="doomsday"] .proffeed-empty-title {
+  color: #cbd5e1;
+}
+
+[data-theme="doomsday"] .doom-intel-card {
+  padding-left: 20px;
+}
+
+.doom-intel-energy-strip {
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: 0;
+  width: 3.5px;
+  border-radius: 0 4px 4px 0;
+  z-index: 4;
+}
+
+.doom-intel-energy-strip.emerald {
+  background: linear-gradient(180deg, #6ee7b7, #10b981);
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.75);
+}
+
+.doom-intel-energy-strip.amber {
+  background: linear-gradient(180deg, #fcd34d, #f59e0b);
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.75);
+}
+
+.doom-intel-energy-strip.red {
+  background: linear-gradient(180deg, #fca5a5, #ef4444);
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.75);
+}
+
+[data-theme="doomsday"] .proffeed-card-heading {
+  color: #ffffff;
+}
+
+[data-theme="doomsday"] .proffeed-card-body {
+  color: #cbd5e1;
+}
+
+[data-theme="doomsday"] .proffeed-due-badge.normal {
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.45);
+}
+
+/* --- 5. ID TRACKER TAB: TACTICAL EMERALD RADAR SWEEP + HOLOGRAPHIC 3D SHIELD --- */
+.doom-radar-map-box {
+  position: relative;
+  width: 100%;
+  height: 250px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #060e0a;
+  border: 1px solid rgba(52, 211, 153, 0.42);
+  box-shadow: inset 0 0 28px rgba(16, 185, 129, 0.16);
+}
+
+.doom-radar-sweep-arm {
+  transform-origin: 195px 128px;
+  animation: doomRadarRotate 3.4s linear infinite;
+}
+
+@keyframes doomRadarRotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.doom-holo-shield-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(7, 15, 11, 0.88);
+  border: 1px solid rgba(110, 231, 183, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 18px rgba(16, 185, 129, 0.35);
+  animation: doomHoloTilt 4.2s ease-in-out infinite;
+}
+
+@keyframes doomHoloTilt {
+  0%, 100% { transform: perspective(400px) rotateY(-14deg) rotateX(8deg); }
+  50% { transform: perspective(400px) rotateY(14deg) rotateX(-6deg); }
+}
+
+.doom-radar-coord-tag {
+  position: absolute;
+  bottom: 7px;
+  right: 8px;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #6ee7b7;
+  background: rgba(5, 12, 9, 0.85);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  padding: 2px 6px;
+  border-radius: 5px;
+}
+
+[data-theme="doomsday"] .id-range-tag {
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.45);
+}
+
+[data-theme="doomsday"] .id-pinned-coord,
+[data-theme="doomsday"] .id-radius-val {
+  color: #ffffff;
+}
+
+[data-theme="doomsday"] .id-slider-track {
+  background: rgba(203, 213, 225, 0.16);
+}
+
+[data-theme="doomsday"] .id-slider-fill {
+  background: linear-gradient(90deg, #059669, #34d399);
+}
+
+[data-theme="doomsday"] .id-slider-thumb {
+  background: #ffffff;
+  border-color: #10b981;
+  box-shadow: 0 0 10px rgba(52, 211, 153, 0.8);
+}
+
+/* --- 6. SETTINGS TAB: 100% DARK FORGED-IRON + CRISP SILVER/WHITE --- */
+[data-theme="doomsday"] .settings-logout-btn {
+  background: rgba(127, 29, 29, 0.72);
+  border: 1px solid rgba(248, 113, 113, 0.55);
+  color: #fecaca;
+}
+
+[data-theme="doomsday"] .settings-logout-btn:hover {
+  background: rgba(153, 27, 27, 0.9);
+  color: #ffffff;
+}
+
+[data-theme="doomsday"] .theme-choice-btn {
+  border-color: rgba(203, 213, 225, 0.2);
+  background: rgba(6, 12, 9, 0.82);
+  color: #94a3b8;
+}
+
+[data-theme="doomsday"] .theme-choice-btn.active {
+  background: linear-gradient(180deg, #34d399, #10b981);
+  border-color: #6ee7b7;
+  color: #03150e;
+  box-shadow: 0 0 14px rgba(16, 185, 129, 0.35);
+}
+
+[data-theme="doomsday"] .settings-admin-divider {
+  border-top-color: rgba(203, 213, 225, 0.16);
+}
+
+[data-theme="doomsday"] .settings-anchor-msg,
+[data-theme="doomsday"] .settings-privacy-link {
+  color: #6ee7b7;
+}
+
+[data-theme="doomsday"] .settings-footer-title {
+  color: #e2ece7;
+}
+
+[data-theme="doomsday"] .settings-disclaimer-btn {
+  color: #cbd5e1;
+}
+
+[data-theme="doomsday"] .settings-disclaimer-body {
+  color: #94a3b8;
+}
+
+[data-theme="doomsday"] .muted-text {
+  color: #94a3b8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .doom-hero-levitate,
+  .doom-front-spark,
+  .doom-rail-beam-pulse,
+  .doom-rail-beam-spark,
+  .doom-sonar-ring::after,
+  .doom-crest-sheen,
+  .doom-radar-sweep-arm,
+  .doom-holo-shield-badge {
+    animation: none !important;
+  }
+}
+
