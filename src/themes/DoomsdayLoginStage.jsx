@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { LATEST_APK_URL, PRIVACY_POLICY_URL } from "../config";
+import { ApkDownloadLink, InstagramBrowserBanner } from "../components/ApkDownloadLink";
 import { Icons } from "../components/Icons";
 import { CarvedWoodCard, EtchedGoldText } from "../components/WoodTheme";
 import DoomsdayTrainIntro3D from "./DoomsdayTrainIntro3D";
@@ -115,52 +116,55 @@ export default function DoomsdayLoginStage({
         aria-hidden="true"
       />
 
-      {/* Top HUD Bar: Replay Intro (Top-Left) + Metallic Sound Toggle (Top-Right) */}
+      {/* Top HUD Bar: Instagram Warning Banner + Replay Intro (Top-Left) + Metallic Sound Toggle (Top-Right) */}
       <div className="doomsday-login-topbar">
-        {webglAvailable ? (
+        <InstagramBrowserBanner />
+        <div className="doomsday-login-topbar-row">
+          {webglAvailable ? (
+            <button
+              type="button"
+              className="doom-hud-pill"
+              onClick={handleReplay}
+              title="Replay 3D Train Hijack Intro"
+            >
+              <span style={{ width: 13, height: 13, display: "inline-flex" }}>{Icons.refresh}</span>
+              <span>Replay Intro</span>
+            </button>
+          ) : (
+            <span />
+          )}
+
           <button
             type="button"
-            className="doom-hud-pill"
-            onClick={handleReplay}
-            title="Replay 3D Train Hijack Intro"
+            className={`doom-sound-btn ${audioState.muted ? "muted" : "active"}`}
+            onClick={handleToggleSound}
+            aria-label={audioState.muted ? "Unmute Doomsday audio" : "Mute Doomsday audio"}
+            title={
+              audioState.autoplayBlocked
+                ? "Click to unlock Doomsday audio"
+                : audioState.muted
+                  ? "Unmute Audio"
+                  : "Mute Audio"
+            }
           >
-            <span style={{ width: 13, height: 13, display: "inline-flex" }}>{Icons.refresh}</span>
-            <span>Replay Intro</span>
+            {audioState.muted ? (
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <line x1="23" y1="9" x2="17" y2="15" />
+                <line x1="17" y1="9" x2="23" y2="15" />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+              </svg>
+            )}
+            <span className="doom-sound-label">
+              {audioState.muted ? "Muted" : audioState.autoplayBlocked ? "Tap Audio" : "Audio"}
+            </span>
           </button>
-        ) : (
-          <span />
-        )}
-
-        <button
-          type="button"
-          className={`doom-sound-btn ${audioState.muted ? "muted" : "active"}`}
-          onClick={handleToggleSound}
-          aria-label={audioState.muted ? "Unmute Doomsday audio" : "Mute Doomsday audio"}
-          title={
-            audioState.autoplayBlocked
-              ? "Click to unlock Doomsday audio"
-              : audioState.muted
-                ? "Unmute Audio"
-                : "Mute Audio"
-          }
-        >
-          {audioState.muted ? (
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-              <line x1="23" y1="9" x2="17" y2="15" />
-              <line x1="17" y1="9" x2="23" y2="15" />
-            </svg>
-          ) : (
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-            </svg>
-          )}
-          <span className="doom-sound-label">
-            {audioState.muted ? "Muted" : audioState.autoplayBlocked ? "Tap Audio" : "Audio"}
-          </span>
-        </button>
+        </div>
       </div>
 
       {/* Centered 460px Stage Container */}
@@ -296,16 +300,10 @@ export default function DoomsdayLoginStage({
               <div className="muted-text" style={{ marginBottom: 8 }}>
                 Want Wake-Up Alarms, RailOne Alerts &amp; ID Card Exit Guard?
               </div>
-              <a
-                href={LATEST_APK_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                download
-                className="wood-btn-outline"
-              >
+              <ApkDownloadLink href={LATEST_APK_URL} className="wood-btn-outline">
                 <span style={{ width: 15, height: 15, display: "inline-flex" }}>{Icons.download}</span>
                 <span>Download Android APK</span>
-              </a>
+              </ApkDownloadLink>
             </div>
           </CarvedWoodCard>
 

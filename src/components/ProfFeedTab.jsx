@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { LATEST_APK_URL } from "../config";
 import { useTheme } from "../themes/ThemeContext";
+import { ApkDownloadLink } from "./ApkDownloadLink";
 import { CarvedWoodCard, EtchedGoldText } from "./WoodTheme";
 import { Icons } from "./Icons";
 
@@ -106,16 +107,14 @@ export default function ProfFeedTab({
         <div className="proffeed-apk-text">
           Automatic WhatsApp professor alerts require the Android APK. Items added on Android or Calendar sync here.
         </div>
-        <a
+        <ApkDownloadLink
           href={LATEST_APK_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          download
           className="wood-btn-gold wood-btn-sm"
           style={{ flexShrink: 0, whiteSpace: "nowrap" }}
+          showIcon={false}
         >
           Download APK
-        </a>
+        </ApkDownloadLink>
       </div>
 
       {/* Feed List or Empty State */}

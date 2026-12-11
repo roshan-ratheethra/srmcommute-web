@@ -7,6 +7,7 @@ import IdTrackerTab from "./components/IdTrackerTab";
 import ProfFeedTab from "./components/ProfFeedTab";
 import SettingsView from "./components/SettingsView";
 import TimetableTab from "./components/TimetableTab";
+import { ApkDownloadLink, InstagramBrowserBanner } from "./components/ApkDownloadLink";
 import { Icons } from "./components/Icons";
 import {
   CarvedWoodCard,
@@ -709,6 +710,9 @@ export default function App() {
             padding: "24px 20px"
           }}
         >
+          <div style={{ marginBottom: 14 }}>
+            <InstagramBrowserBanner />
+          </div>
           <div style={{ textAlign: "center", marginBottom: 22 }}>
             <img
               src="/logo.png"
@@ -768,16 +772,10 @@ export default function App() {
               <div className="muted-text" style={{ marginBottom: 8 }}>
                 Want Wake-Up Alarms, RailOne Alerts &amp; ID Card Exit Guard?
               </div>
-              <a
-                href={LATEST_APK_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                download
-                className="wood-btn-outline"
-              >
+              <ApkDownloadLink href={LATEST_APK_URL} className="wood-btn-outline">
                 <span style={{ width: 15, height: 15, display: "inline-flex" }}>{Icons.download}</span>
                 <span>Download Android APK</span>
-              </a>
+              </ApkDownloadLink>
             </div>
           </CarvedWoodCard>
 
@@ -892,6 +890,7 @@ export default function App() {
       )}
 
       <main className="app-shell">
+        <InstagramBrowserBanner />
         <WoodBrandHeader
           title={showSettings ? "SETTINGS" : "SRM COMMUTE"}
           showBackButton={showSettings}

@@ -2,6 +2,7 @@ import { useCallback, useRef } from "react";
 import { motion } from "framer-motion";
 import { LATEST_APK_URL } from "../config";
 import { useTheme } from "../themes/ThemeContext";
+import { ApkDownloadLink } from "./ApkDownloadLink";
 import { Icons } from "./Icons";
 
 export function WoodBackground() {
@@ -385,16 +386,10 @@ export function AppOnlyLockOverlay({
 
               <p className="lock-desc">{description}</p>
 
-              <a
-                href={apkUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                download
-                className="lock-cta-pill"
-              >
+              <ApkDownloadLink href={apkUrl} className="lock-cta-pill">
                 <span style={{ width: 13, height: 13, display: "inline-flex" }}>{Icons.download}</span>
                 <span>{buttonText}</span>
-              </a>
+              </ApkDownloadLink>
             </>
           ) : (
             <>
@@ -408,17 +403,10 @@ export function AppOnlyLockOverlay({
 
               <p className="lock-desc">{description}</p>
 
-              <a
-                href={apkUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                download
-                className="wood-btn-gold"
-                style={{ marginTop: 4 }}
-              >
+              <ApkDownloadLink href={apkUrl} className="wood-btn-gold" style={{ marginTop: 4 }}>
                 <span style={{ width: 15, height: 15, display: "inline-flex" }}>{Icons.download}</span>
                 <span>{buttonText}</span>
-              </a>
+              </ApkDownloadLink>
             </>
           )}
         </div>
@@ -520,17 +508,10 @@ export function FaqHelpModal({ onClose }) {
             </div>
           ))}
 
-          <a
-            href={LATEST_APK_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            download
-            className="wood-btn-gold"
-            style={{ marginTop: 4 }}
-          >
+          <ApkDownloadLink href={LATEST_APK_URL} className="wood-btn-gold" style={{ marginTop: 4 }}>
             <span style={{ width: 15, height: 15, display: "inline-flex" }}>{Icons.download}</span>
             <span>Download Android APK</span>
-          </a>
+          </ApkDownloadLink>
         </div>
       </div>
     </div>

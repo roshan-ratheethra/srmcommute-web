@@ -2,6 +2,7 @@ import { useState } from "react";
 import { LATEST_APK_URL, PRIVACY_POLICY_URL, isAdminUser } from "../config";
 import { STATIONS } from "../data/trains";
 import { useTheme } from "../themes/ThemeContext";
+import { ApkDownloadLink } from "./ApkDownloadLink";
 import { CarvedWoodCard, EtchedGoldText } from "./WoodTheme";
 import { Icons } from "./Icons";
 
@@ -203,16 +204,10 @@ export default function SettingsView({
         <div className="muted-text" style={{ lineHeight: 1.45, marginBottom: 12 }}>
           Unlock Morning Wake-Up Alarms, RailOne Station Boundary Alerts, WhatsApp Prof Feed capture, and ID Card Exit Guard.
         </div>
-        <a
-          href={LATEST_APK_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          download
-          className="wood-btn-gold"
-        >
+        <ApkDownloadLink href={LATEST_APK_URL} className="wood-btn-gold">
           <span style={{ width: 15, height: 15, display: "inline-flex" }}>{Icons.download}</span>
           <span>Download Android APK</span>
-        </a>
+        </ApkDownloadLink>
       </CarvedWoodCard>
 
       {/* E. Admin Controls (Hidden for everyone except rr1953@srmist.edu.in) */}
