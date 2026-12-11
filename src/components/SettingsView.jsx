@@ -6,6 +6,8 @@ import { Icons } from "./Icons";
 
 export default function SettingsView({
   email,
+  themeId = "doomsday",
+  onSelectTheme,
   studentName,
   settings,
   onSaveSettings,
@@ -92,6 +94,35 @@ export default function SettingsView({
       </CarvedWoodCard>
 
       {/* B. Commute Settings */}
+      <CarvedWoodCard>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+          <div>
+            <div style={{ fontFamily: "Cinzel, serif", fontSize: 15, fontWeight: 800, color: "var(--gold-highlight)", letterSpacing: "0.04em" }}>
+              DOOMSDAY THEME
+            </div>
+            <div style={{ fontSize: 12, color: "var(--muted-cream)", marginTop: 4 }}>
+              {themeId === "doomsday" ? "Emerald arcane mode enabled" : "Using Classic Wood & Gold"}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => onSelectTheme && onSelectTheme(themeId === "doomsday" ? "classic" : "doomsday")}
+            style={{
+              padding: "8px 14px",
+              borderRadius: 10,
+              border: "1px solid var(--gold-primary)",
+              background: themeId === "doomsday" ? "var(--gold-primary)" : "transparent",
+              color: themeId === "doomsday" ? "var(--btn-dark-text)" : "var(--gold-highlight)",
+              fontWeight: 700,
+              fontSize: 13,
+              cursor: "pointer"
+            }}
+          >
+            {themeId === "doomsday" ? "Disable" : "Enable"}
+          </button>
+        </div>
+      </CarvedWoodCard>
+
       <CarvedWoodCard>
         <div className="row-start" style={{ marginBottom: 12 }}>
           <span style={{ width: 20, height: 20, color: "var(--gold-highlight)", display: "inline-flex" }}>

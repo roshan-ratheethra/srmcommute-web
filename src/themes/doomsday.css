@@ -1,0 +1,24 @@
+:root[data-theme="doomsday"] {
+  --mahogany-deep: #050a07;
+  --mahogany-mid: #0a140f;
+  --wood-card-bg: #0d1913;
+  --wood-card-top: #13261d;
+  --wood-card-bottom: #08110c;
+  --gold-highlight: #6ee7b7;
+  --gold-bright: #34d399;
+  --gold-primary: #10b981;
+  --gold-dark: #065f46;
+  --steam-smoke: #ecfdf5;
+  --muted-gold: #6ea88e;
+  --muted-cream: rgba(236, 253, 245, 0.74);
+  --btn-dark-text: #041a11;
+}
+
+:root[data-theme="doomsday"] html,
+:root[data-theme="doomsday"] body {
+  background: linear-gradient(180deg, #050a07 0%, #0b1811 55%, #030705 100%);
+}
+
+:root[data-theme="doomsday"] .app-viewport {
+  background: radial-gradient(circle at 50% 0%, #0e2a1d 0%, #060d09 52%, #030604 100%);
+}

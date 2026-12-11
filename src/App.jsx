@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, useCallback } from "react";
+import { getSavedThemeId, saveThemeId } from "./themes/registry";
 import { api } from "./api";
 import CalendarTab from "./components/CalendarTab";
 import CommuteTab from "./components/CommuteTab";
@@ -182,6 +183,12 @@ export default function App() {
     initialNow.getDate()
   );
   const initialNowMin = initialNow.getHours() * 60 + initialNow.getMinutes();
+
+  const [themeId, setThemeId] = useState(() => getSavedThemeId());
+  useEffect(() => {
+    document.documentElement.dataset.theme = themeId;
+  }, [themeId]);
+  const handleSelectTheme = (nextId) => setThemeId(saveThemeId(nextId));
 
   const [email, setEmail] = useState(() => localStorage.getItem("srm_email") || "");
   const [token, setToken] = useState(() => localStorage.getItem("srm_token") || "");
@@ -779,6 +786,8 @@ export default function App() {
         {showSettings ? (
           <SettingsView
             email={email}
+            themeId={themeId}
+            onSelectTheme={handleSelectTheme}
             studentName={displayName}
             settings={settings}
             onSaveSettings={saveSettings}
